@@ -13,7 +13,7 @@ _The agent writes this last: what works, measured results, what is blocked, what
 | WP01 | done | WP01: Nexus smoke test + live roster | smoke: auto -> deepseek-v4p1-flash-1214-ultrafast, 37/13 tok, 3313 ms, ledger runs/smoke-nexus.jsonl; 62 model ids recorded; reasoning_effort works; image input on auto works; config/prices.toml from docs.fireworks.ai/serverless/pricing; config.py loads .env |
 | WP02 | done | WP02: TEM twin running, adapter verified | vendor/TEM-view @ 54f8bba (kit patch applied); baseline seeds 1-3: tem-focus-stig 93.7, corrector-ronch 0, leaderboard 46.9 (docs/RESULTS.md); tem.py adapter fixed + corrector knobs; 4 twin tests pass (20 total) |
 | WP03 | done | WP03: skill foundry (prompts, static check, subprocess runner, tournament) | offline test drives full mock tournament with fake client: good wins (score >80), crash repaired, rule-breaker rejected pre-run; all calls via Router with board+label |
-| WP04 | todo | | |
+| WP04 | done | WP04: TEM focus+stig foundry winner promoted | foundry seeds 1-10: winner vectorial-joint-fit mean 94.6, 6.9 acq (14 candidates, 15 model calls, $0.386); evaluate.py --seeds 1-10: 94.6 vs baseline 93.6, 6.9 vs 9.0 acq; submissions/tem_align.py + tem_align.md (reviewer) |
 | WP05 | todo | | |
 | WP06 | done | WP06: challenge 5 explainable rules + predictions | 30 dev cases LOO: fixed thresholds 100.0 macro-F1 (in-sample), refit-per-fold 93.5 (contested 85.7); 8/90 near-threshold cases listed as "not sure" in submissions/sib_rules.md; predictions in submissions/sib_predictions.csv |
 | WP07 | todo | | |

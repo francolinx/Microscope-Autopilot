@@ -6,14 +6,19 @@
 [roles.skill_writer]
 kind = "labour"
 model = "auto"
-max_tokens = 4096
+max_tokens = 16384
 notes = "Writes candidate skill code. Many attempts in parallel."
+# WP04: reasoning models burned the old 4096-token cap on thinking and returned no code.
+[roles.skill_writer.extra]
+reasoning_effort = "low"
 
 [roles.skill_fixer]
 kind = "labour"
 model = "auto"
-max_tokens = 4096
+max_tokens = 16384
 notes = "Repairs a skill from its failing test output or scorer feedback."
+[roles.skill_fixer.extra]
+reasoning_effort = "low"
 
 [roles.physics_planner]
 kind = "judgement"
@@ -24,8 +29,11 @@ notes = "Decides the alignment strategy: which aberration first and why."
 [roles.reviewer]
 kind = "judgement"
 model = "auto"
-max_tokens = 2048
+max_tokens = 16384
 notes = "Reads a winning skill and checks the reasoning, the rules and the explanation."
+# WP04: reasoning models burn the token cap on thinking before writing; keep effort low.
+[roles.reviewer.extra]
+reasoning_effort = "low"
 
 [roles.triage]
 kind = "labour"

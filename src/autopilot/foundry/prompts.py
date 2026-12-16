@@ -66,11 +66,19 @@ def task_brief(board: str) -> str:
             "that or better with fewer."
         ),
         "corrector-ronch": (
-            "Task 'corrector-ronch' (probe corrector, Ronchigram of amorphous carbon). Hidden C1, A1, B2, "
-            "A2, C3, A3 of a drifted corrector. Make the Ronchigram's flat centre as large and round as "
-            "possible using tem.set(defocus_nm=...), tem.aberrations(A1=, B2=, A2=, A3=, Cs_um=). Budget "
-            "150; 5 minutes. The public baseline scores 0: any reliable positive score is progress. "
-            "tem.acquire() in this mode returns the Ronchigram as .image."
+            "Task 'corrector-ronch' (probe corrector, Ronchigram of amorphous carbon; verified against "
+            "the twin). Hidden C1 (defocus), A1, B2, A2, C3 (=Cs knob) and A3 of a drifted corrector; "
+            "the knob readings are NOT the true values. Make the Ronchigram's flat, featureless centre "
+            "as large and round as possible: a flat region of about 30 mrad inside a 45 mrad aperture "
+            "scores 100 (task['target'] has flat_mrad and aperture_mrad). Knobs: tem.set(defocus_nm=...) "
+            "and tem.aberrations(A1=(nm,deg), B2=(nm,deg), A2=(nm,deg), A3=(um,deg), Cs_um=...). "
+            "IMPORTANT interface facts: mode is 'ronch'; tem.acquire() returns a 256x256 'pattern' array "
+            "(access as acq.image or acq['pattern']); tem.analyze() is NOT available in ronch mode "
+            "(raises) - work from the Ronchigram image itself; state() shows defocus_nm, aberrations and "
+            "a Cs_um knob reading. Budget 150 acquisitions; 5 minutes. The public baseline scores 0, so "
+            "any reliable positive score is progress. Think: which aberration distorts the Ronchigram "
+            "centre first (defocus and twofold astigmatism), which order to cancel them in, and how to "
+            "measure each from the pattern's radial structure."
         ),
     }
     return briefs[board]
@@ -88,21 +96,46 @@ def strategy_messages(board: str, n: int = 3) -> list[dict]:
     ]
 
 
+def _baseline_code(board: str) -> str:
+    """The kit's public baseline, as a reference to beat. Empty when not vendored (mock board)."""
+    if board not in ("tem-focus-stig", "corrector-ronch"):
+        return ""
+    path = (
+        REPO / "vendor" / "TEM-view-hackathon-2026" / "challenges" / "02-auto-alignment"
+        / "baseline_submission.py"
+    )
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
 def writer_messages(board: str, strategy: dict) -> list[dict]:
+    baseline = _baseline_code(board)
+    ref = (
+        f"\n\nREFERENCE — the kit's public baseline (scores ~94 with 8-10 acquisitions on the TEM task; "
+        f"your code must match or beat it, with equal or fewer acquisitions; do NOT copy it blindly):\n"
+        f"```python\n{baseline}\n```"
+    ) if baseline else ""
     return [
         {"role": "system", "content": "You write small, self-contained, LLM-free Python alignment skills."},
         {"role": "user", "content": (
-            f"{board_brief(board)}\n\n{task_brief(board)}\n\n{RULES}\n\nSTRATEGY to implement: "
+            f"{board_brief(board)}\n\n{task_brief(board)}\n\n{RULES}{ref}\n\nSTRATEGY to implement: "
             f"{strategy.get('name', 'unnamed')} — {strategy.get('idea', '')}\n\nWrite the complete file now."
         )},
     ]
 
 
 def fixer_messages(board: str, code: str, feedback: str) -> list[dict]:
+    baseline = _baseline_code(board)
+    ref = (
+        f"\n\nREFERENCE — the kit's public baseline (for interface and measured-quantity idioms only):\n"
+        f"```python\n{baseline}\n```"
+    ) if baseline else ""
     return [
         {"role": "system", "content": "You repair Python alignment skills from test failures."},
         {"role": "user", "content": (
-            f"{board_brief(board)}\n\n{task_brief(board)}\n\n{RULES}\n\nCURRENT CODE:\n```python\n{code}\n```\n\n"
+            f"{board_brief(board)}\n\n{task_brief(board)}\n\n{RULES}{ref}\n\nCURRENT CODE:\n```python\n{code}\n```\n\n"
             f"WHAT WENT WRONG:\n{feedback}\n\nReturn the complete repaired file in one ```python block."
         )},
     ]

@@ -58,10 +58,12 @@ class TemViewScope:
 
     def __init__(self, tem: Any):
         self.tem = tem
-        self._knobs: dict[str, float] = {"defocus_nm": 0.0, "cs_um": 0.0}
+        self._knobs: dict[str, float] = {"defocus_nm": 0.0, "cs_um": 0.0,
+                                         "stage_x_nm": 0.0, "stage_y_nm": 0.0}
         for _, nm, deg in _AB_PAIRS:
             self._knobs[nm] = 0.0
             self._knobs[deg] = 0.0
+        self._stage_applied = (0.0, 0.0)   # twin stage position in nm, relative to connect
         self._sync()
 
     def _sync(self) -> None:
@@ -86,6 +88,13 @@ class TemViewScope:
             if name not in self._knobs:
                 raise KeyError(f"TemViewScope has no knob {name!r}")
         self._knobs.update({k: float(v) for k, v in knobs.items()})
+        if "stage_x_nm" in knobs or "stage_y_nm" in knobs:
+            # the twin's stage is relative: move by the requested delta
+            dx = self._knobs["stage_x_nm"] - self._stage_applied[0]
+            dy = self._knobs["stage_y_nm"] - self._stage_applied[1]
+            if dx or dy:
+                self.tem.move(dx, dy)
+                self._stage_applied = (self._knobs["stage_x_nm"], self._knobs["stage_y_nm"])
         if "defocus_nm" in knobs:
             self.tem.set(defocus_nm=self._knobs["defocus_nm"])
         ab: dict[str, Any] = {}

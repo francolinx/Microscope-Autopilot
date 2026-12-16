@@ -20,9 +20,21 @@ from .runner import run_candidate
 
 
 def extract_code(text: str) -> str | None:
-    """The first ```python (or plain ```) fenced block, else None."""
+    """The first ```python (or plain ```) fenced block, else None.
+
+    Tolerates a truncated response: an opening fence with no closer is taken to the end
+    of the text (writers that hit the token cap get cut mid-file).
+    """
+    if not text:
+        return None
     m = re.search(r"```(?:python|py)?\s*\n(.*?)```", text, re.DOTALL)
-    return m.group(1).strip() if m else (text.strip() if "def align" in text else None)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"```(?:python|py)?\s*\n(.*)", text, re.DOTALL)
+    if m:
+        code = m.group(1).strip()
+        return code if "def align" in code else None
+    return text.strip() if "def align" in text else None
 
 
 def extract_strategies(text: str, want: int) -> list[dict]:
@@ -113,16 +125,21 @@ class Tournament:
             "skill_writer", prompts.writer_messages(self.board, strategy),
             board=self.board, label=f"write:{strategy.get('name', 'default')}:{idx}",
         )
-        code = extract_code(result.text) or ""
-        return self._new_candidate(strategy.get("name", "default"), code)
+        code = extract_code(result.text)
+        cand = self._new_candidate(strategy.get("name", "default"), code or "")
+        if code is None:
+            cand.static_errors = [f"no code in response (len={len(result.text)}): {result.text[:120]!r}"]
+        return cand
 
     def repair(self, cand: Candidate, rnd: int) -> Candidate:
         result = self.router.call(
             "skill_fixer", prompts.fixer_messages(self.board, cand.code, _feedback(cand)),
             board=self.board, label=f"fix:{cand.id}",
         )
-        code = extract_code(result.text) or ""
-        child = self._new_candidate(cand.strategy, code, round=rnd, parent=cand.id)
+        code = extract_code(result.text)
+        child = self._new_candidate(cand.strategy, code or "", round=rnd, parent=cand.id)
+        if code is None:
+            child.static_errors = [f"no code in response (len={len(result.text)}): {result.text[:120]!r}"]
         return child
 
     # -- candidate lifecycle -------------------------------------------------
@@ -144,12 +161,14 @@ class Tournament:
     def score(self, cand: Candidate) -> Candidate:
         """Static check, then run. Rejected candidates are never executed."""
         self._save(cand)
+        if not cand.code.strip():
+            cand.status = "rejected"
+            if not cand.static_errors:
+                cand.static_errors = ["no code found in the model response"]
+            return cand
         ok, errors = static_check.check(cand.code)
         if not ok:
             cand.status, cand.static_errors = "rejected", errors
-            return cand
-        if not cand.code.strip():
-            cand.status, cand.error = "rejected", ["empty code"]
             return cand
         result = self._run(cand.code, self.board, self.seeds, timeout_s=self.timeout_s)
         cand.status = result["status"]

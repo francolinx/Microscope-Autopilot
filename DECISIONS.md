@@ -17,3 +17,4 @@ One line per choice made without asking: date and time, what, why.
 - 2026-12-16 WP06: predictions format only allows sample/instrument/beam, so the "not sure" path is a documented list of near-threshold cases in submissions/sib_rules.md instead of a label. Why: scorer's ORIGINS tuple has no "not sure".
 - 2026-12-16 WP06: materials priors (mof always beam; au/si/sto never beam) and dose-rate thresholds are used as rules because the README says knowing the materials is fair. Why: physics, not black box.
 - 2026-12-16 WP06: spectrum features use |FFT| of unregistered frames because it is translation-invariant (sub-pixel stage-registration error scrambles lattice image correlations). Why: image correlation gave 39 macro-F1; spectrum gave 100 in-sample.
+- 2026-12-16 WP04: reviewer role max_tokens raised 2048->16384 with reasoning_effort=low after it returned empty text (reasoning burn hit the cap). Why: same failure mode as the writers; fix once, role-wide.
