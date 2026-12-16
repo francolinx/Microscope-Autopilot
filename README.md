@@ -57,7 +57,7 @@ docs/                architecture, build plan, boards, model roster, results, su
 src/autopilot/       ledger, router, safety gate, flight controller, instruments, foundry, evals
 submissions/         challenge submissions and their explanations
 viewer/              single-file replay viewer + sample ledger
-tests/               offline tests (28) + twin tests, skipped without vendor/
+tests/               offline tests + twin tests, skipped without vendor/
 ```
 
 ## Limits
