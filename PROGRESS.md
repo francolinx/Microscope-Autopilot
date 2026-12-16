@@ -19,8 +19,8 @@ _The agent writes this last: what works, measured results, what is blocked, what
 | WP07 | partial | WP07: routed-vs-pinned harness built + tested; auto measured | auto condition: best mean 94.5, 5.7 acq, 8 calls, 13,555/72,905 tok, 290.4 s, $0.1848, served deepseek x6/glm x1/kimi x1; pinned-small/large NOT measured: plan 403s pinned Fireworks open models (see Blockers) |
 | WP08 | done | WP08: replay viewer + ui_builder bake-off | 15 auto trials (pinned ids 403 on this plan): 6 valid HTML, all pass 10/10 static + node --check; winner auto-t7 kept as viewer/index.html; viewer/sample.jsonl from real run; browser check pending Franco (two Chromes connected, needs his choice) |
 | WP12 | todo | | |
-| WP09 | todo | | |
-| WP10 | todo | | |
+| WP09 | done | WP09: survey mosaic + routed tile triage on TEM twin | 3x3 grid, 9 tiles stitched; overlay coloured+labelled by served model; all 9 tiles served by deepseek-v4p1-flash-1214-ultrafast (9 calls, $0.005022); triage labelled all sharp in the recorded run (earlier run: 2 blurry, 1 escalation) - limitation recorded | |
+| WP10 | blocked | WP10: Virtual SEM adapter | SEMTWIN_URL / SEMTWIN_KEY not set in .env; needs Franco (server address + one-time registration key). No scored sessions attempted |
 
 ## Blockers
 

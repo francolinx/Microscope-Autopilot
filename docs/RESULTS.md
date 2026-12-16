@@ -100,6 +100,25 @@ Physics investigation on locally generated training data (`tem.challenge` +
 Corrector hidden-test score: not measured. See Blockers in `PROGRESS.md` for the
 exact state and next steps.
 
+## Survey mosaic and tile triage (WP09)
+
+Command: `.venv\Scripts\python.exe scripts\run_survey.py` (TEM twin, gold on carbon,
+200 kV, fov 8 nm, 3x3 grid, 8 nm stage steps = non-overlapping tiles; alternating
+tiles at +800 nm defocus so triage has something to separate). Ledger
+`runs/ledger-survey.jsonl`.
+
+- 9 tiles acquired and stitched; figures `docs/figures/survey_mosaic.png` and
+  `docs/figures/survey_overlay.png` (each tile outlined and labelled with the
+  served model that looked at it and the label it gave).
+- Tiles per served model (recorded run): `deepseek-v4p1-flash-1214-ultrafast` **9**
+  (every call on `auto` was served by the same model; 9 calls, 2,484 prompt /
+  2,727 completion tokens, USD 0.005022).
+- Labels in the recorded run: 9/9 "sharp" — the triage model did not reliably
+  separate the +800 nm defocused tiles (an earlier run labelled 2 of 4 defocused
+  tiles "blurry" and escalated 1 tile to `vision_judge`, which returned "sharp").
+  The escalation path is exercised in `tests/test_survey.py`; per-run triage
+  consistency is a real limitation of the current prompt/thumbnail size.
+
 ## Routed vs pinned evaluation (WP07)
 
 Task: `tem-focus-stig`, seeds 1-10, 2 strategies x 2 candidates x 1 repair round,
