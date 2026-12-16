@@ -10,3 +10,6 @@ One line per choice made without asking: date and time, what, why.
 - 2026-12-16 WP01: price lookup strips an `accounts/fireworks/.../` prefix from served ids. Why: pinned ids carry the prefix, response ids may not.
 - 2026-12-16 WP02: `TemViewScope` exposes corrector knobs (`b2_*`, `a2_*`, `a3_*`, `cs_um`) already in WP02, ahead of WP04's note. Why: the adapter is rewritten once against the real twin and the corrector board needs them.
 - 2026-12-16 WP02: twin tests skip via `vendor/TEM-view/js/sim.js` existence check. Why: `vendor/` is git-ignored, so CI/clean checkouts must skip cleanly.
+- 2026-12-16 WP03: static check allows `math` in addition to the challenge's five libraries. Why: the kit's own baseline_submission.py imports math; it is pure stdlib and harmless.
+- 2026-12-16 WP03: rejected (rule-breaking) candidates are dropped, not repaired; only candidates that ran and crashed or scored below the current best go to skill_fixer. Why: a rule-breaker should never reach the runner and repairing one wastes calls.
+- 2026-12-16 WP03: mock board score is `max(0, 100 - true_error)` (higher is better, matching the TEM board convention). Why: tournament ranking is a single convention across boards.

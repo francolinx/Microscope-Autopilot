@@ -12,7 +12,7 @@ _The agent writes this last: what works, measured results, what is blocked, what
 | WP00 | done | WP00: venv + full extras installed | python 3.14.4, node v26.8.1, git 2.55.0; 15 tests pass in 7.4s; demo seed 1: score 32.36 -> 5.69 in 45 acquisitions |
 | WP01 | done | WP01: Nexus smoke test + live roster | smoke: auto -> deepseek-v4p1-flash-1214-ultrafast, 37/13 tok, 3313 ms, ledger runs/smoke-nexus.jsonl; 62 model ids recorded; reasoning_effort works; image input on auto works; config/prices.toml from docs.fireworks.ai/serverless/pricing; config.py loads .env |
 | WP02 | done | WP02: TEM twin running, adapter verified | vendor/TEM-view @ 54f8bba (kit patch applied); baseline seeds 1-3: tem-focus-stig 93.7, corrector-ronch 0, leaderboard 46.9 (docs/RESULTS.md); tem.py adapter fixed + corrector knobs; 4 twin tests pass (20 total) |
-| WP03 | todo | | |
+| WP03 | done | WP03: skill foundry (prompts, static check, subprocess runner, tournament) | offline test drives full mock tournament with fake client: good wins (score >80), crash repaired, rule-breaker rejected pre-run; all calls via Router with board+label |
 | WP04 | todo | | |
 | WP05 | todo | | |
 | WP06 | todo | | |
