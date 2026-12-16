@@ -17,7 +17,7 @@ _The agent writes this last: what works, measured results, what is blocked, what
 | WP05 | todo | | |
 | WP06 | done | WP06: challenge 5 explainable rules + predictions | 30 dev cases LOO: fixed thresholds 100.0 macro-F1 (in-sample), refit-per-fold 93.5 (contested 85.7); 8/90 near-threshold cases listed as "not sure" in submissions/sib_rules.md; predictions in submissions/sib_predictions.csv |
 | WP07 | todo | | |
-| WP08 | todo | | |
+| WP08 | done | WP08: replay viewer + ui_builder bake-off | 15 auto trials (pinned ids 403 on this plan): 6 valid HTML, all pass 10/10 static + node --check; winner auto-t7 kept as viewer/index.html; viewer/sample.jsonl from real run; browser check pending Franco (two Chromes connected, needs his choice) |
 | WP12 | todo | | |
 | WP09 | todo | | |
 | WP10 | todo | | |
@@ -28,4 +28,12 @@ _None yet._
 
 ## Needs Franco
 
-_None yet._
+- Open `viewer/index.html` in a browser, drop in `viewer/sample.jsonl`, confirm zero
+  console errors at 1280 px and 390 px (two Chrome browsers are connected; the
+  extension needs you to pick one, which I cannot do unattended).
+- The account's Nexus plan rejects pinned Fireworks open models (403: only
+  `auto`/`nexus` and Claude/GPT models). WP07's pinned-small/pinned-large conditions
+  were therefore not measured. Options: upgrade the plan, or provide reachable
+  Claude/GPT model ids, and the WP07 table can be completed.
+- Everything in `docs/SUBMISSION.md` "Only Franco can do these" (keys, screenshots,
+  videos, registrations).

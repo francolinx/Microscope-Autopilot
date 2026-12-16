@@ -50,8 +50,11 @@ notes = "Looks at an image when numbers are not enough. Image input is unverifie
 [roles.ui_builder]
 kind = "labour"
 model = "auto"
-max_tokens = 8192
+max_tokens = 16384
 notes = "Builds the replay viewer. Chosen by bake-off across model families."
+# WP08: 5 of 6 auto trials returned empty content at 8192 tokens (reasoning burn).
+[roles.ui_builder.extra]
+reasoning_effort = "low"
 
 [roles.writer]
 kind = "judgement"

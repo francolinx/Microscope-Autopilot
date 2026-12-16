@@ -77,13 +77,14 @@ def main() -> int:
         {"role": "system", "content": "You build single-file, dependency-free HTML tools."},
         {"role": "user", "content": SPEC},
     ]
+    import os
+    start = int(os.environ.get("BAKEOFF_START", "0"))
     for name, model in CONDITIONS.items():
-        for trial in range(6):
+        for trial in range(start, start + 6):
             t0 = time.time()
             try:
-                kwargs = {"reasoning_effort": "low"} if trial >= 3 else {}
                 r = router.call("ui_builder", messages, board="viewer-bakeoff",
-                                label=f"ui:{name}:t{trial}", model=model, **kwargs)
+                                label=f"ui:{name}:t{trial}", model=model)
                 html = extract_html(r.text)
             except Exception as err:  # record and continue; a failed call is a failed trial
                 print(f"{name} t{trial}: ERROR {type(err).__name__}: {err}")

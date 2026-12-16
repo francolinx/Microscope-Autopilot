@@ -68,6 +68,31 @@ WP05). Raw episodes: `runs/evaluate-tem_align-20261216-080821.json`,
 `runs/tem-baseline-seeds1-10.json` (baseline: `runs/tem-baseline-seeds1-10.json`).
 Explanation: `submissions/tem_align.md`.
 
+## Replay viewer bake-off (WP08)
+
+Command: `.venv\Scripts\python.exe scripts\viewer_bakeoff.py` (runs 2 and 3 with
+`BAKEOFF_START=6`), ledger `runs/evals/ledger-ui-builder.jsonl`.
+
+- 15 trials on `auto` (pinned ids were 403 on this plan — see `docs/MODEL_ROSTER.md`):
+  8 served `deepseek-v4p1-flash-1214-ultrafast`, 7 served `glm-5p3`.
+- 6 of 15 trials produced valid HTML: `auto-t4` (glm-5p3), `auto-t6`, `auto-t7`,
+  `auto-t8`, `auto-t10`, `auto-t11` (deepseek). All 6 pass 10/10 static checks
+  (`scripts/check_viewer.py`: loadLedgerText, drop handler, kind timeline, per-model
+  table, scores, blocked section, responsive markers, no external URLs, text labels)
+  and Node `--check` syntax validation of their inline scripts, with no missing DOM
+  ids. 9 trials returned empty content (reasoning cap).
+- Winner kept as `viewer/index.html` (`auto-t7`): checklist items 2, 3, 4, 5, 8
+  verified by reading the file; items 1, 6, 7 verified statically (no external
+  refs, `@media (max-width:640px)` collapses tables to cards, viewport meta,
+  `overflow-wrap:anywhere`) plus Node syntax check. **Not opened in a real browser**
+  in this session: two Chrome browsers are connected and the extension requires a
+  user choice between them; Franco should open `viewer/index.html`, drop
+  `viewer/sample.jsonl`, and confirm zero console errors.
+- Sample ledger `viewer/sample.jsonl`: 58 rows = the real WP04 tournament ledger
+  (9 model calls, cost rows) + a mock flight with a tight budget (score before/after,
+  2 blocked commands). Built by `scripts/make_viewer_sample.py`.
+- Bake-off cost: USD 0.3980 (6,468 prompt + 158,715 completion tokens).
+
 ## Challenge 5: sample, instrument or beam? (WP06)
 
 Command (repo root, 2026-12-16):

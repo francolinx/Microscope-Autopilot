@@ -74,4 +74,31 @@ Model families (chat-capable, non-embedding/reranking):
 
 ## Bake-off results
 
-_To be filled as bake-offs run._
+### ui_builder (WP08, 2026-12-16)
+
+**Constraint found live:** this account's Nexus plan rejects pinned Fireworks open
+models — `403: Your Nexus plan includes the Nexus router (firerouter, nexus or auto)
+and Claude and GPT models`. So the bake-off's "same prompt through ≥3 ids from
+different families" could not be run as designed. Every trial was routed through
+`auto`; the ledger records which model family served each turn. `nexus` is the same
+router under a second name (both served `deepseek-v4p1-flash-1214-ultrafast` on a
+probe; no `gpt-oss-120b`, bare or prefixed, was reachable — 404).
+
+15 trials on `auto` (same prompt each time), ledger
+`runs/evals/ledger-ui-builder.jsonl`:
+
+| Condition (all `auto`) | Trials | Valid HTML produced | Static checklist 10/10 |
+| --- | --- | --- | --- |
+| served `deepseek-v4p1-flash-1214-ultrafast` | 8 | 5 (t6, t7, t8, t10, t11) | 5 |
+| served `glm-5p3` | 7 | 1 (t4) | 1 |
+
+- Tokens: 6,468 prompt / 158,715 completion; cost USD 0.3980 (prices from `config/prices.toml`).
+- 9 of 15 trials returned **empty content** (reasoning tokens hit the
+  `max_tokens` cap before any visible output; the role cap was raised 8192 -> 16384
+  and `reasoning_effort=low` set between attempts, which is why later trials
+  succeeded).
+- Winner: **`auto-t7`** (served deepseek), kept as `viewer/index.html`. Verified by
+  static inspection + Node syntax check of the inline script (see `docs/RESULTS.md`);
+  the browser check needs a browser selection only Franco can make.
+- Verdict: no pinning possible on this plan; `auto` stays, and the `ui_builder` role
+  keeps `reasoning_effort = "low"`.
