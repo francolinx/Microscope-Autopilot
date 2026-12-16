@@ -16,7 +16,7 @@ _The agent writes this last: what works, measured results, what is blocked, what
 | WP04 | done | WP04: TEM focus+stig foundry winner promoted | foundry seeds 1-10: winner vectorial-joint-fit mean 94.6, 6.9 acq (14 candidates, 15 model calls, $0.386); evaluate.py --seeds 1-10: 94.6 vs baseline 93.6, 6.9 vs 9.0 acq; submissions/tem_align.py + tem_align.md (reviewer) |
 | WP05 | todo | | |
 | WP06 | done | WP06: challenge 5 explainable rules + predictions | 30 dev cases LOO: fixed thresholds 100.0 macro-F1 (in-sample), refit-per-fold 93.5 (contested 85.7); 8/90 near-threshold cases listed as "not sure" in submissions/sib_rules.md; predictions in submissions/sib_predictions.csv |
-| WP07 | todo | | |
+| WP07 | partial | WP07: routed-vs-pinned harness built + tested; auto measured | auto condition: best mean 94.5, 5.7 acq, 8 calls, 13,555/72,905 tok, 290.4 s, $0.1848, served deepseek x6/glm x1/kimi x1; pinned-small/large NOT measured: plan 403s pinned Fireworks open models (see Blockers) |
 | WP08 | done | WP08: replay viewer + ui_builder bake-off | 15 auto trials (pinned ids 403 on this plan): 6 valid HTML, all pass 10/10 static + node --check; winner auto-t7 kept as viewer/index.html; viewer/sample.jsonl from real run; browser check pending Franco (two Chromes connected, needs his choice) |
 | WP12 | todo | | |
 | WP09 | todo | | |
@@ -24,7 +24,17 @@ _The agent writes this last: what works, measured results, what is blocked, what
 
 ## Blockers
 
-_None yet._
+- **WP07 pinned conditions (and the WP08 across-families bake-off):** the account's
+  Nexus plan rejects every pinned Fireworks open model with `403 PermissionDeniedError:
+  Your Nexus plan includes the Nexus router (firerouter, nexus or auto) and Claude
+  and GPT models. Model "accounts/fireworks/models/<id>" is not included.` Tried:
+  deepseek-v4p1-flash-1214, glm-5p3, kimi-k3 (all 403); gpt-oss-120b bare and
+  prefixed (404); firerouter/auto (403); auto and nexus work. No Claude/GPT ids
+  exist in the live model list (WP01), and inventing ids is forbidden. What runs:
+  WP07 harness (offline test passes all 3 conditions) and the live `auto` row
+  (94.5 mean, 5.7 acq, $0.1848, ledger `runs/evals/ledger-tem-focus-stig-auto.jsonl`);
+  WP08 bake-off on `auto` with 6 valid viewers. Needs Franco: plan upgrade or
+  reachable Claude/GPT ids.
 
 ## Needs Franco
 

@@ -95,7 +95,7 @@ def render(rows: list[dict]) -> str:
     )
     lines = []
     for r in rows:
-        served = ", ".join(f"{m}x{n}" for m, n in sorted(r["served_mix"].items())) or "-"
+        served = ", ".join(f"{m} x{n}" for m, n in sorted(r["served_mix"].items())) or "-"
         cost = f"{r['cost_usd']:.4f}" if r["cost_usd"] is not None else "not priced"
         lines.append(
             f"| {r['condition']} | {r['pinned_model'] or 'auto'} | {r['best_mean_score']} | "

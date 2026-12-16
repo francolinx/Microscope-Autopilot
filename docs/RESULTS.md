@@ -68,6 +68,35 @@ WP05). Raw episodes: `runs/evaluate-tem_align-20261216-080821.json`,
 `runs/tem-baseline-seeds1-10.json` (baseline: `runs/tem-baseline-seeds1-10.json`).
 Explanation: `submissions/tem_align.md`.
 
+## Routed vs pinned evaluation (WP07)
+
+Task: `tem-focus-stig`, seeds 1-10, 2 strategies x 2 candidates x 1 repair round,
+identical configuration across conditions. Harness: `src/autopilot/evals/compare.py`
+(offline test `tests/test_compare.py` drives all three conditions on the mock with a
+fake client).
+
+Live command (only the `auto` condition ran — see blocker below):
+
+```
+.venv\Scripts\python.exe scripts\run_compare.py --board tem-focus-stig --seeds 1-10 --strategies 2 --candidates 2 --rounds 1 --conditions auto
+```
+
+| condition | pinned model | best mean score | mean acquisitions | model calls | prompt tok | completion tok | wall s | cost USD | served mix | ledger |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| auto | auto | 94.5 | 5.7 | 8 | 13,555 | 72,905 | 290.4 | 0.1848 | deepseek-v4p1-flash-1214-ultrafast x6, glm-5p3 x1, kimi-k3p1-pro-ultrafast x1 | `runs/evals/ledger-tem-focus-stig-auto.jsonl` |
+| pinned-small | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | — | — |
+| pinned-large | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | — | — |
+
+**Why pinned is not measured:** the account's Nexus plan rejects pinned Fireworks
+open models with `403 PermissionDeniedError: Your Nexus plan includes the Nexus
+router (firerouter, nexus or auto) and Claude and GPT models. Model
+"accounts/fireworks/models/..." is not included.` (observed 2026-12-16 in WP08; the
+same applies to `hy4-flash` / `kimi-k3` chosen as pinned-small / pinned-large from
+the live list and `config/prices.toml`). No Claude/GPT ids exist in the live model
+list, and inventing ids is against the rules, so the pinned conditions cannot run
+on this plan. Rows from `runs/evals/compare-rows.json`; table also in
+`runs/evals/compare-table.md`. Cost uses `config/prices.toml`.
+
 ## Replay viewer bake-off (WP08)
 
 Command: `.venv\Scripts\python.exe scripts\viewer_bakeoff.py` (runs 2 and 3 with

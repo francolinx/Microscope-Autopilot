@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from autopilot import config  # noqa: E402
-from autopilot.evals.compare import compare, render  # noqa: E402
+from autopilot.evals.compare import PINNED_LARGE, PINNED_SMALL, compare, render  # noqa: E402
 
 
 def parse_seeds(spec: str) -> list[int]:
@@ -33,11 +33,15 @@ def main() -> int:
     ap.add_argument("--candidates", type=int, default=2)
     ap.add_argument("--rounds", type=int, default=1)
     ap.add_argument("--out-root", default="runs/evals")
+    ap.add_argument("--conditions", default="auto,pinned-small,pinned-large")
     a = ap.parse_args()
     config.api_key()
+    all_conditions = {"auto": None, "pinned-small": PINNED_SMALL, "pinned-large": PINNED_LARGE}
+    wanted = {c.strip(): all_conditions[c.strip()] for c in a.conditions.split(",")}
     rows = compare(
         a.board, parse_seeds(a.seeds), out_root=a.out_root,
         n_strategies=a.strategies, n_candidates=a.candidates, rounds=a.rounds,
+        conditions=wanted,
     )
     table = render(rows)
     print(table)
