@@ -22,7 +22,7 @@ answered with data, not assumptions.
 | What | Number |
 | --- | --- |
 | TEM-view challenge 2, `tem-focus-stig`, seeds 1-10 | foundry submission **94.6** mean (6.9 acquisitions/episode) vs kit baseline 93.6 (9.0 acquisitions) |
-| TEM-view challenge 2, `corrector-ronch`, seeds 1-10 | see `docs/RESULTS.md` (WP05) |
+| TEM-view challenge 2, `corrector-ronch`, seeds 1-10 and 11-20 | **100** on every seed (41.4 / 51.0 acquisitions); same file, leaderboard **97.3 / 97.2**; held-out training-range seeds 1301-1350: 99.98 |
 | TEM-view challenge 5 (sample/instrument/beam), leave-one-out on 30 dev series | macro-F1 **93.5** with thresholds re-fitted per fold (100.0 in-sample), vs 50.2 public-baseline reference |
 | Routed-vs-pinned, same task and seeds (WP07) | `auto`: best mean 94.5, 8 model calls, USD 0.1848; pinned rows **not measured** — this plan 403s pinned models |
 | Foundry run that produced the TEM winner | 15 model calls, USD 0.3861, served mix deepseek x9 / glm x5 / kimi x1 |

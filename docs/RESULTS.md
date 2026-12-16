@@ -63,8 +63,7 @@ strategy, 2 repair rounds):
 | `submissions/tem_align.py` (tem-focus-stig) | 1-10 | 94.6 | 93, 95, 95, 94, 95, 98, 93, 94, 94, 95 | 6.9 | 7, 8, 8, 6, 8, 8, 6, 6, 6, 6 |
 | kit `baseline_submission.py` (tem-focus-stig) | 1-10 | 93.6 | 93, 94, 94, 94, 94, 93, 93, 93, 94, 94 | 9.0 | 8, 10, 10, 8, 10, 12, 8, 8, 8, 8 |
 
-`submissions/tem_align.py` on `corrector-ronch` seeds 1-10: mean 0 (not handled yet;
-WP05). Raw episodes: `runs/evaluate-tem_align-20261216-080821.json`,
+(Before WP05 the same file scored 0 on `corrector-ronch`; WP05 results below.) Raw episodes: `runs/evaluate-tem_align-20261216-080821.json`,
 `runs/tem-baseline-seeds1-10.json` (baseline: `runs/tem-baseline-seeds1-10.json`).
 Explanation: `submissions/tem_align.md`.
 
@@ -76,7 +75,51 @@ outputs `runs/evaluate-tem_align-seeds11-20.json`, `runs/tem-baseline-seeds11-20
 | `submissions/tem_align.py` | 11-20 | 94.5 | 94, 95, 94, 94, 95, 94, 96, 94, 94, 95 | 6.6 | 8, 6, 6, 7, 5, 6, 8, 6, 6, 8 |
 | kit `baseline_submission.py` | 11-20 | 93.8 | 94, 94, 94, 93, 94, 94, 93, 94, 94, 94 | 8.4 | 8, 8, 8, 8, 8, 8, 10, 8, 8, 10 |
 
-## Challenge 2: corrector-ronch (WP05) — no positive score achieved
+## Challenge 2: corrector-ronch (WP05) — solved: 100 on seeds 1-20
+
+Method: Ronchigram structure tensor with a +-20 nm defocus probe gives the Hessian of
+the aberration function linearly (G(+d) - G(-d) = 4 s d H); a least-squares fit of H
+gives all ten aberration components from two acquisitions; an affine calibration
+learned on training seeds corrects the specimen bias; damped (0.6) closed loop until
+the correction is below ~pi/4 at 30 mrad three times. Explanation:
+`submissions/tem_align.md`. Reproduce with `scripts/wp05_corrector.py`.
+
+Training data (never seeds 1-20): 600 known residual states, 2 per training seed
+1001-1300, labels from `tem.reveal()` on my machine only (`collect`, then `fit`);
+offset refined twice from the loop's fixed point on training seeds 1351-1366 (`bias`).
+
+**Held-out validation** (seeds 1301-1350, never used for fitting; `align()` from the
+submission, then the true score), command
+`.venv\Scripts\python.exe scripts\wp05_corrector.py validate 1301 1351` (run as two
+halves 1301-1325 / 1326-1350 in parallel, by the identical scratchpad harness before the
+script was moved into the repo):
+
+| Seeds | Mean score | Min | Seeds below 100 | Mean acquisitions |
+| --- | --- | --- | --- | --- |
+| 1301-1325 | 99.96 | 99 | 1318 (99) | 40.5 |
+| 1326-1350 | 100.0 | 100 | none | 48.6 |
+| **1301-1350** | **99.98** | 99 | 1 of 50 | 44.6 |
+
+**Official scorer, both tasks** (final `submissions/tem_align.py`):
+
+```
+.venv\Scripts\python.exe vendor\TEM-view-hackathon-2026\challenges\02-auto-alignment\evaluate.py submissions\tem_align.py --seeds 1-10 --out runs\wp05-eval-seeds1-10.json
+.venv\Scripts\python.exe vendor\TEM-view-hackathon-2026\challenges\02-auto-alignment\evaluate.py submissions\tem_align.py --seeds 11-20 --out runs\wp05-eval-seeds11-20.json
+```
+
+| Task | Seeds | Mean | Per-seed scores | Mean acq. | Per-seed acquisitions |
+| --- | --- | --- | --- | --- | --- |
+| tem-focus-stig | 1-10 | 94.6 | 93, 95, 95, 94, 95, 98, 93, 94, 94, 95 | 6.9 | 7, 8, 8, 6, 8, 8, 6, 6, 6, 6 |
+| corrector-ronch | 1-10 | **100** | 100 x 10 | 41.4 | 60, 32, 38, 22, 52, 30, 44, 72, 30, 34 |
+| tem-focus-stig | 11-20 | 94.5 | 94, 95, 94, 94, 95, 94, 96, 94, 94, 95 | 6.6 | 8, 6, 6, 7, 5, 6, 8, 6, 6, 8 |
+| corrector-ronch | 11-20 | **100** | 100 x 10 | 51.0 | 34, 46, 22, 56, 50, 58, 30, 120, 58, 36 |
+
+Leaderboard (mean of the two tasks, printed by evaluate.py): **97.3** on seeds 1-10,
+**97.2** on seeds 11-20. tem-focus-stig is unchanged (94.6 / 94.5, same as WP04).
+Wall time per corrector episode 3.4-17.6 s (limit 300 s). Logs:
+`runs/wp05-eval-seeds1-10.txt`, `runs/wp05-eval-seeds11-20.txt`.
+
+### Earlier attempts (kept for the record)
 
 Foundry run (seeds 1-10, 3 strategies, 2 candidates per strategy, 2 repair rounds),
 ledger `runs/foundry/ledger-wp05-corrector.jsonl`, leaderboard
@@ -103,10 +146,14 @@ Physics investigation on locally generated training data (`tem.challenge` +
   validated on held-out seeds 7-9) recovers defocus to ~6 nm but not the
   astigmatism/coma terms: the model explains only ~50-60% of the measured tensor
   variance, and the 10-parameter inversion lands in wrong minima. After its
-  correction the score stays 0 (flat ~2.5 mrad). Not promoted.
+  correction the score stays 0 (flat ~2.5 mrad). Not promoted. That prototype
+  touched seeds 1-9 for calibration; **none of its constants are in the final
+  submission** (its calibration also used a wrong angular scale, 45/128 instead of
+  45·1.08/128 mrad/px). What fixed it in the final version: the ±d defocus
+  difference (linear in H, so no sign ambiguity and no local minima), the correct
+  angular scale from the aperture disk, and the learned bias correction.
 
-Corrector hidden-test score: not measured. See Blockers in `PROGRESS.md` for the
-exact state and next steps.
+Corrector score on the secret leaderboard seeds: not measured (secret).
 
 ## Survey mosaic and tile triage (WP09)
 

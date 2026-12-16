@@ -47,12 +47,16 @@ took one damped joint step plus a short polish:
 Per-seed scores 93-98. Explanation in `submissions/tem_align.md`.
 
 **Challenge 2, probe corrector (`corrector-ronch`).** The foundry's 12 candidates
-all scored 0, and our physics prototype did not reach a positive score either
-(recorded as blocked, with the exact next steps, in `PROGRESS.md`). On local
-training data we verified the full knob model (residual = knob + hidden; full
-cancellation reaches score 100) and the Ronchigram structure-tensor physics; only
-the measurement of residual aberrations from the pattern is unsolved. We report
-this honestly rather than estimate a score.
+all scored 0, so this one was built by hand from the physics. A Ronchigram is a
+shadow image whose local magnification is the Hessian of the aberration function;
+two Ronchigrams at ±20 nm defocus give that Hessian linearly through the
+difference of their structure tensors, and one least-squares fit returns C1, A1,
+B2, A2, C3 and A3 together. An affine calibration learned on local training seeds
+(labels from `tem.reveal`, never seeds 1-20) removes the specimen bias, and a damped
+closed loop applies the corrections. `evaluate.py`: **100 on every one of seeds
+1-20** (41.4 / 51.0 acquisitions on 1-10 / 11-20); held-out training-range seeds
+1301-1350: 99.98. With tem-focus-stig in the same file the challenge-2 leaderboard
+number is **97.3** (seeds 1-10) and **97.2** (seeds 11-20).
 
 **Challenge 5, sample / instrument / beam.** Explainable rules on the 30 labelled
 development series (no tuning on anything else): registration residual drift,
@@ -78,7 +82,7 @@ instrument is a new board and adapter.
 ## Limits
 
 Simulated instruments only; research and training use; no clinical claims. The
-corrector task is unsolved here. The pinned-model comparison could not be run on
+corrector calibration is specific to the twin's carbon film and 45 mrad aperture. The pinned-model comparison could not be run on
 our plan. The replay viewer was verified statically and by script, not in a live
 browser. A challenge-5 score on simulator data is not proof a method works on real
 data. Code, data and results are open in the repository; no secret is committed.
