@@ -8,3 +8,5 @@ One line per choice made without asking: date and time, what, why.
 - 2026-12-16 WP01: `config.py` now loads `.env` into `os.environ` at import (stdlib, values never printed). Why: keys live in `.env` per AGENTS.md and nothing loaded it before.
 - 2026-12-16 WP01: prices written from the Fireworks serverless pricing docs (Standard tier) into `config/prices.toml`; no price for `auto`, so cost is computed on the served model. Why: docs list per-model prices with a source URL.
 - 2026-12-16 WP01: price lookup strips an `accounts/fireworks/.../` prefix from served ids. Why: pinned ids carry the prefix, response ids may not.
+- 2026-12-16 WP02: `TemViewScope` exposes corrector knobs (`b2_*`, `a2_*`, `a3_*`, `cs_um`) already in WP02, ahead of WP04's note. Why: the adapter is rewritten once against the real twin and the corrector board needs them.
+- 2026-12-16 WP02: twin tests skip via `vendor/TEM-view/js/sim.js` existence check. Why: `vendor/` is git-ignored, so CI/clean checkouts must skip cleanly.
