@@ -1,0 +1,28 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+.nexus/
+*.key
+*semtwin*key*
+secrets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Third-party checkouts and run output
+vendor/
+runs/
+*.log
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
