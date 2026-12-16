@@ -68,6 +68,14 @@ WP05). Raw episodes: `runs/evaluate-tem_align-20261216-080821.json`,
 `runs/tem-baseline-seeds1-10.json` (baseline: `runs/tem-baseline-seeds1-10.json`).
 Explanation: `submissions/tem_align.md`.
 
+Fresh-seed check (seeds 11-20, same command with `--seeds 11-20 --task tem-focus-stig`,
+outputs `runs/evaluate-tem_align-seeds11-20.json`, `runs/tem-baseline-seeds11-20.json`):
+
+| Submission | Seeds | Mean score | Per-seed scores | Mean acquisitions | Per-seed acquisitions |
+| --- | --- | --- | --- | --- | --- |
+| `submissions/tem_align.py` | 11-20 | 94.5 | 94, 95, 94, 94, 95, 94, 96, 94, 94, 95 | 6.6 | 8, 6, 6, 7, 5, 6, 8, 6, 6, 8 |
+| kit `baseline_submission.py` | 11-20 | 93.8 | 94, 94, 94, 93, 94, 94, 93, 94, 94, 94 | 8.4 | 8, 8, 8, 8, 8, 8, 10, 8, 8, 10 |
+
 ## Challenge 2: corrector-ronch (WP05) — no positive score achieved
 
 Foundry run (seeds 1-10, 3 strategies, 2 candidates per strategy, 2 repair rounds),
