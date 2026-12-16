@@ -43,7 +43,34 @@ Check items 1, 6 and 7 by script where possible; record the rest by reading the 
 
 ## Live roster
 
-_To be filled by WP01: the model ids returned by the API, the date and time read, whether image input worked, and the name of the effort setting._
+Read from `client.models.list()` on the Fireworks OpenAI-compatible endpoint (`https://api.fireworks.ai/inference/v1`) by `scripts/smoke_nexus.py`, **2026-12-16 07:42 EST**. 62 ids: 23 model ids (`accounts/fireworks/models/...`), 37 router/serving variants (`accounts/fireworks/routers/...`, including `-flex`, `-spot`, `-ultrafast`, `-us` variants), plus `auto` and `firerouter/auto`.
+
+Model families (chat-capable, non-embedding/reranking):
+
+| Family | Model ids (account path) |
+| --- | --- |
+| deepseek | `deepseek-v4p1-flash`, `deepseek-v4p1-flash-1017`, `deepseek-v4p1-flash-1214` |
+| ember | `ember-1` |
+| glm | `glm-5p3`, `glm-5p3-flash` |
+| gpt-oss | `gpt-oss-120b` |
+| hunyuan | `hy4-flash` |
+| inkling | `inkling`, `inkling-2-mini`, `inkling-2-small` |
+| kimi | `kimi-k3`, `kimi-k3p1-pro` |
+| minimax | `minimax-m3`, `minimax-m3p1-flash` |
+| muse-spark | `muse-spark-open` |
+| nemotron | `nemotron-3-ultra-nvfp4`, `nemotron-lightning-3p5-30b-a3b` |
+| qwen | `qwen3p8-2p4t-a95b`, `qwen3p8-max`, `qwen4-max` |
+| rune | `rune` |
+
+(Embedding/reranking ids not usable for chat: `qwen3-embedding-8b`, `qwen3-reranker-8b`.)
+
+**Effort setting:** the documented chat-completions field is `reasoning_effort`, accepting string values like `"low"`, `"medium"`, `"high"` ([docs](https://docs.fireworks.ai/guides/reasoning)). Confirmed live 2026-12-16: accepted both as a top-level kwarg and inside `extra_body` on `auto` (probe ledger `scratchpad probe.jsonl`, served `deepseek-v4p1-flash-1214-ultrafast`, no error).
+
+**Image input on `auto`:** works. Sent a 96x96 PNG from the mock scope as a `data:` URI `image_url` in an OpenAI-style content list; the model described the image correctly (222 prompt / 183 completion tokens, same probe run).
+
+**Smoke test (WP01):** `scripts/smoke_nexus.py` — requested `auto`, served `deepseek-v4p1-flash-1214-ultrafast`, 37 prompt / 13 completion tokens, 3313 ms. Ledger: `runs/smoke-nexus.jsonl`.
+
+**Prices:** `config/prices.toml`, source <https://docs.fireworks.ai/serverless/pricing> (Standard tier, read 2026-12-16). No price is published for `auto` itself; cost is computed per served model after routing. `rune` bills input only; `gpt-oss-120b` uses the unlisted-model size tier ($1.20/1M input and output).
 
 ## Bake-off results
 

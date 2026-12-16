@@ -12,7 +12,32 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULT_BASE_URL = "https://api.fireworks.ai/inference/v1"
-ROLES_FILE = Path(__file__).resolve().parents[2] / "config" / "roles.toml"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+ROLES_FILE = REPO_ROOT / "config" / "roles.toml"
+
+
+def _load_env_file() -> None:
+    """Load KEY=VALUE lines from the repo's .env into os.environ (existing vars win).
+
+    Values are never logged or printed. Comments and blank lines are skipped.
+    """
+    env_file = REPO_ROOT / ".env"
+    if not env_file.exists():
+        return
+    try:
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key, value = key.strip(), value.strip().strip("'\"")
+            if key and key not in os.environ:
+                os.environ[key] = value
+    except OSError:
+        pass  # unreadable .env: behave as if absent
+
+
+_load_env_file()
 
 
 @dataclass(frozen=True)

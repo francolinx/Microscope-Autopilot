@@ -73,6 +73,13 @@ def test_router_model_override_for_bakeoffs(tmp_path):
     assert client.calls[0]["model"] == "pinned-model"
 
 
+def test_router_price_lookup_accepts_account_prefixed_served_id(tmp_path):
+    client = FakeClient(served="accounts/fireworks/models/some-served-model")
+    prices = {"some-served-model": {"input": 1.0, "output": 2.0}}
+    out = Router(ledger_mod.Ledger(tmp_path / "l.jsonl"), client=client, prices=prices).call("reviewer", [])
+    assert out.cost_usd == pytest.approx(100 / 1e6 * 1.0 + 50 / 1e6 * 2.0)
+
+
 def test_gate_blocks_unknown_out_of_range_big_step_and_nan():
     gate = SafetyGate({"defocus_nm": Limit(-100, 100, max_step=50)})
     assert gate.check_set({"defocus_nm": 10}, {"defocus_nm": 0}).allowed

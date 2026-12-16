@@ -28,10 +28,12 @@ class RouteResult:
 
 
 def _cost(prices: dict, model: str, p: int, c: int) -> float | None:
-    price = prices.get(model)
-    if not price:
-        return None
-    return round(p / 1e6 * price["input"] + c / 1e6 * price["output"], 8)
+    # served ids may arrive as "accounts/fireworks/models/<id>" or bare "<id>"; prices.toml uses bare ids
+    for key in (model, model.rsplit("/", 1)[-1]):
+        price = prices.get(key)
+        if price:
+            return round(p / 1e6 * price["input"] + c / 1e6 * price["output"], 8)
+    return None
 
 
 class Router:
