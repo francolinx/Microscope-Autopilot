@@ -68,6 +68,38 @@ WP05). Raw episodes: `runs/evaluate-tem_align-20261216-080821.json`,
 `runs/tem-baseline-seeds1-10.json` (baseline: `runs/tem-baseline-seeds1-10.json`).
 Explanation: `submissions/tem_align.md`.
 
+## Challenge 2: corrector-ronch (WP05) — no positive score achieved
+
+Foundry run (seeds 1-10, 3 strategies, 2 candidates per strategy, 2 repair rounds),
+ledger `runs/foundry/ledger-wp05-corrector.jsonl`, leaderboard
+`runs/foundry/corrector-ronch-20261216-081203-7805ce/leaderboard.json`:
+
+- 12 candidates (1 rejected pre-run), **all 12 scored candidates mean 0.0** over
+  seeds 1-10. Model calls: 13 (deepseek x7, kimi x1-family x3, glm x3), 32,544
+  prompt / 77,595 completion tokens, USD 0.6437.
+- `submissions/tem_align.py` on `corrector-ronch` seeds 1-10: mean 0 (returns
+  immediately for that task id).
+
+Physics investigation on locally generated training data (`tem.challenge` +
+`tem.reveal`, as the challenge rules allow — never in a submission):
+
+- Knob model verified exactly: residual = knob + hidden, with A1/B2/A2/A3 as
+  vectors (2-fold/1-fold/3-fold/4-fold angle conventions), defocus and Cs additive.
+  Full cancellation reaches score 100 (flat 45 mrad) — the control loop is solved;
+  only the measurement from the Ronchigram is missing.
+- Ronchigram physics verified: image contrast is zero at perfect alignment and the
+  local structure tensor G = <grad I grad I^T> is proportional to M², where M is the
+  Hessian of the aberration phase at that angle; pure C1 and A1 at equal nm give the
+  same isotropic G as predicted (verified on pure probes).
+- A structure-tensor inversion prototype (calibrated on training seeds 1-6,
+  validated on held-out seeds 7-9) recovers defocus to ~6 nm but not the
+  astigmatism/coma terms: the model explains only ~50-60% of the measured tensor
+  variance, and the 10-parameter inversion lands in wrong minima. After its
+  correction the score stays 0 (flat ~2.5 mrad). Not promoted.
+
+Corrector hidden-test score: not measured. See Blockers in `PROGRESS.md` for the
+exact state and next steps.
+
 ## Routed vs pinned evaluation (WP07)
 
 Task: `tem-focus-stig`, seeds 1-10, 2 strategies x 2 candidates x 1 repair round,
