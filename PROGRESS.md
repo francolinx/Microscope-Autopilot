@@ -15,7 +15,7 @@ _The agent writes this last: what works, measured results, what is blocked, what
 | WP03 | done | WP03: skill foundry (prompts, static check, subprocess runner, tournament) | offline test drives full mock tournament with fake client: good wins (score >80), crash repaired, rule-breaker rejected pre-run; all calls via Router with board+label |
 | WP04 | todo | | |
 | WP05 | todo | | |
-| WP06 | todo | | |
+| WP06 | done | WP06: challenge 5 explainable rules + predictions | 30 dev cases LOO: fixed thresholds 100.0 macro-F1 (in-sample), refit-per-fold 93.5 (contested 85.7); 8/90 near-threshold cases listed as "not sure" in submissions/sib_rules.md; predictions in submissions/sib_predictions.csv |
 | WP07 | todo | | |
 | WP08 | todo | | |
 | WP12 | todo | | |
