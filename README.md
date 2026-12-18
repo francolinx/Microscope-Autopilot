@@ -73,6 +73,31 @@ command next to it.
 The scorer's raw output for the challenge 2 numbers above is in `results/` (final runs, the
 calibration measurements, and the independent check of Dec 17 that found the focus failures).
 
+## Dataset Provenance & Visual Bridges
+
+An isolated sidecar script (`scripts/ingest_phage_sources.py`, completely separate from `submissions/tem_align.py`) audits five phage and ruminant-metagenome reference cohorts (19 accessions) against ENA, NCBI, and JGI IMG/VR with a hard 8 s per-request timeout and an `--offline` fallback. Raw sequence files are never committed (`data/phage_raw/` is git-ignored); if local FASTA/FASTQ/JSON files are placed in `data/phage_raw/`, the script computes exact GC%, length distribution (including N50), 6-mer entropy, and 12/22 bp repeat-motif density.
+
+![Phage and metagenome reference cohorts — dataset provenance and ingestion audit](docs/figures/phage_landscape.png)
+
+Audited manifest: `results/phage_datasets_manifest.json` (18/19 metadata OK from ENA Portal API, 1/19 IMG/VR v4 portal-reachable requiring bulk JGI download; total wall time 15.14 s):
+
+| Cohort | Accessions | Audit status | Measured volume / counts (from API metadata) |
+| --- | --- | --- | --- |
+| IMG/VR v4 | `IMGVR_UViG_3300018494_000083` | 1/1 portal reachable (bulk download) | Local raw FASTA not yet dropped in `data/phage_raw/` |
+| ENA assemblies | `PRJEB103316`, `PRJEB103709` | 2/2 metadata OK | 177.9 GB across 867 sampled ENA analyses |
+| SPIRE assemblies | `PRJEB94183`, `PRJEB91800`, `PRJEB91474` | 3/3 metadata OK | 233.7 GB across 771 sampled ENA analyses |
+| Goat/deer short reads | `SRR14556454`, `SRR14556460`, `SRR14556491`, `SRR14556495`, `SRR14556505`, `SRR14556516`, `SRR12529367` | 7/7 metadata OK | 29.7 GB · 230,955,838 reads · 69.13 Gbp (Illumina NovaSeq 6000) |
+| Hanwoo cattle nanopore | `PRJNA1522089`, `SRR40466148`–`SRR40466152` | 6/6 metadata OK (5 runs + 1 BioProject) | 338.8 GB · 337,348,723 reads · 366.67 Gbp (ONT PromethION/MinION) |
+
+Re-run live or offline:
+
+```
+.venv\Scripts\python.exe scripts\ingest_phage_sources.py --timeout 8
+.venv\Scripts\python.exe scripts\ingest_phage_sources.py --offline
+```
+
+**JGI acknowledgment:** sequence data were produced by the US Department of Energy Joint Genome Institute, http://www.jgi.doe.gov/, in collaboration with the user community.
+
 ## Licence
 
 Code in this repository is released under the MIT licence (see `LICENSE`). TEM-view and its
