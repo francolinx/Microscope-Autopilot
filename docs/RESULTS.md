@@ -51,6 +51,15 @@ data in `results/calibration/`):
 The final file embeds the 121-point curve and the astigmatism offset and gain and uses them only in its last
 stage. Seeds 1-220 were never used to measure them.
 
+**Independent review of commit `9ffd2c2`** (Dec 17, a second agent on a clean clone on another machine: Python
+3.13.7, Node 24.14.1). It reproduced seeds 1-10 episode for episode (focus 99.7, corrector 100, leaderboard 99.8,
+36 tests passed) and matched every number above to `results/`. It found one real defect: the polish stage did not
+handle a reversed sign convention the way the explanation claimed. The final file now skips the polish when the
+joint fit saw a reversed sign, undoes any polish step that fails to reduce the calibrated error, and stops when a
+knob is pinned; `tests/test_focus_polish.py` covers these cases (40 tests pass). All 190 scored episodes (seeds
+1-70 and 121-220 on focus, 1-20 on the corrector) have the same score and acquisition count before and after
+that change; `results/final/` holds the runs of the final file.
+
 ## Mock demo flight (offline toy scope — NOT physics; never report these as TEM results)
 
 Command (WP00, 2026-12-16): `.venv\Scripts\python.exe -m autopilot demo --seed 1`

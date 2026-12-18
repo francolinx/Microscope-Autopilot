@@ -4,8 +4,6 @@ import math
 import numpy as np
 
 GOOD_FIT = 0.4
-DF_TOL = 3.0       # nm
-ASTIG_TOL = 0.5    # nm
 DF_STEP = 80.0     # nm perturbation for Jacobian
 A_STEP = 20.0      # nm astigmatism-vector perturbation
 
@@ -188,24 +186,35 @@ _POLISH_MAX = 4
 
 def _polish(tem, target, m=None, sc=1.0):
     """Final approach on the calibrated fit. The knobs add to the true optics one for one, so each
-    step is simply the calibrated error. Does nothing outside the calibrated range."""
+    step is simply the calibrated error. Does nothing outside the calibrated range, and undoes any
+    step that fails to reduce the calibrated error (a reversed sign convention would do that)."""
     if not (_CAL_TRUE[0] <= target <= _CAL_TRUE[-1]):
         return
     off = _A_OFF if abs(target - _CAL_AT) < 1.0 else (0.0, 0.0)
+    prev_v = prev_err = None
     for _ in range(_POLISH_MAX):
         if m is None:
             m, sc = _measure(tem)
         if not _good(m, sc) or not (_CAL_FIT[0] <= m[0] <= _CAL_FIT[-1]):
+            if prev_v is not None:
+                _set_vec(tem, prev_v)      # the last step left the trusted range: go back
             return
         e_df = target - float(np.interp(m[0], _CAL_FIT, _CAL_TRUE))
         ex, ey = (m[1] - off[0]) / _A_GAIN, (m[2] - off[1]) / _A_GAIN
+        err = abs(e_df) + math.hypot(ex, ey)
+        if prev_err is not None and err > prev_err:
+            _set_vec(tem, prev_v)          # the last step made it worse: undo it and stop
+            return
         if abs(e_df) <= _DF_DONE and math.hypot(ex, ey) <= _A_DONE:
             return
         v = _state_vec(tem)
+        prev_v, prev_err = v.copy(), err
         v[0] += e_df
         v[1] -= ex
         v[2] -= ey
         _set_vec(tem, v)
+        if float(np.max(np.abs(_state_vec(tem) - prev_v))) < 1e-6:
+            return                          # a knob is pinned at its limit: nothing more to gain
         m = None
 
 
@@ -347,7 +356,7 @@ def _correct_ronch(tem, task):
 
 
 def _joint_fit(tem, target):
-    """Vectorial joint fit. Returns its last trustworthy measurement, or None if it gave up."""
+    """Vectorial joint fit. Returns (last measurement, its fit score, polish allowed), or None if it gave up."""
     v0, m0 = _find_good(tem)
     if v0 is None:
         return None
@@ -394,7 +403,7 @@ def _joint_fit(tem, target):
             m, sc = _measure(tem)
     if not _good(m, sc):
         return None
-    return (m, sc) if sdf > 0 else (None, sc)
+    return m, sc, sdf > 0
 
 
 def align(tem, task):
@@ -413,5 +422,5 @@ def align(tem, task):
         _set_vec(tem, start)
         _baseline_focus(tem, target)
         _polish(tem, target)
-    else:
+    elif last[2]:
         _polish(tem, target, last[0], last[1])

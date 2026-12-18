@@ -13,7 +13,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.7,
+   "seconds": 2.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -30,7 +30,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.4,
+   "seconds": 2.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -47,7 +47,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.3,
+   "seconds": 2.5,
    "error": null,
    "metrics": {
     "score": 100,
@@ -64,7 +64,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.6,
+   "seconds": 2.5,
    "error": null,
    "metrics": {
     "score": 100,
@@ -81,7 +81,7 @@
    "score": 100,
    "success": true,
    "used": 8,
-   "seconds": 2.7,
+   "seconds": 2.9,
    "error": null,
    "metrics": {
     "score": 100,
@@ -115,7 +115,7 @@
    "score": 100,
    "success": true,
    "used": 6,
-   "seconds": 2.2,
+   "seconds": 2.1,
    "error": null,
    "metrics": {
     "score": 100,
@@ -132,7 +132,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.1,
+   "seconds": 3.2,
    "error": null,
    "metrics": {
     "score": 100,
@@ -166,7 +166,7 @@
    "score": 100,
    "success": true,
    "used": 10,
-   "seconds": 3.4,
+   "seconds": 3.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -183,7 +183,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.0,
+   "seconds": 2.9,
    "error": null,
    "metrics": {
     "score": 100,
@@ -200,7 +200,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.8,
+   "seconds": 4.0,
    "error": null,
    "metrics": {
     "score": 100,
@@ -217,7 +217,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.1,
+   "seconds": 3.0,
    "error": null,
    "metrics": {
     "score": 100,
@@ -234,7 +234,7 @@
    "score": 99,
    "success": true,
    "used": 9,
-   "seconds": 2.9,
+   "seconds": 2.8,
    "error": null,
    "metrics": {
     "score": 99,
@@ -251,7 +251,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.7,
+   "seconds": 2.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -285,7 +285,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.5,
+   "seconds": 2.3,
    "error": null,
    "metrics": {
     "score": 100,
@@ -302,7 +302,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.5,
+   "seconds": 3.1,
    "error": null,
    "metrics": {
     "score": 100,
@@ -319,7 +319,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.5,
+   "seconds": 2.4,
    "error": null,
    "metrics": {
     "score": 100,
@@ -336,7 +336,7 @@
    "score": 99,
    "success": true,
    "used": 9,
-   "seconds": 2.9,
+   "seconds": 3.1,
    "error": null,
    "metrics": {
     "score": 99,
@@ -353,7 +353,7 @@
    "score": 99,
    "success": true,
    "used": 6,
-   "seconds": 2.4,
+   "seconds": 2.5,
    "error": null,
    "metrics": {
     "score": 99,
@@ -387,7 +387,7 @@
    "score": 99,
    "success": true,
    "used": 8,
-   "seconds": 2.7,
+   "seconds": 2.8,
    "error": null,
    "metrics": {
     "score": 99,
@@ -421,7 +421,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.6,
+   "seconds": 2.7,
    "error": null,
    "metrics": {
     "score": 100,
@@ -455,7 +455,7 @@
    "score": 100,
    "success": true,
    "used": 21,
-   "seconds": 9.1,
+   "seconds": 9.3,
    "error": null,
    "metrics": {
     "score": 100,
@@ -472,7 +472,7 @@
    "score": 100,
    "success": true,
    "used": 8,
-   "seconds": 2.6,
+   "seconds": 2.7,
    "error": null,
    "metrics": {
     "score": 100,
@@ -489,7 +489,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.0,
+   "seconds": 3.2,
    "error": null,
    "metrics": {
     "score": 100,
@@ -506,7 +506,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.4,
+   "seconds": 2.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -591,7 +591,7 @@
    "score": 100,
    "success": true,
    "used": 6,
-   "seconds": 2.5,
+   "seconds": 2.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -642,7 +642,7 @@
    "score": 100,
    "success": true,
    "used": 8,
-   "seconds": 2.7,
+   "seconds": 2.8,
    "error": null,
    "metrics": {
     "score": 100,
@@ -659,7 +659,7 @@
    "score": 99,
    "success": true,
    "used": 8,
-   "seconds": 2.9,
+   "seconds": 3.1,
    "error": null,
    "metrics": {
     "score": 99,
@@ -676,7 +676,7 @@
    "score": 99,
    "success": true,
    "used": 7,
-   "seconds": 2.3,
+   "seconds": 2.5,
    "error": null,
    "metrics": {
     "score": 99,
@@ -727,7 +727,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.5,
+   "seconds": 2.3,
    "error": null,
    "metrics": {
     "score": 100,
@@ -744,7 +744,7 @@
    "score": 100,
    "success": true,
    "used": 6,
-   "seconds": 2.5,
+   "seconds": 2.3,
    "error": null,
    "metrics": {
     "score": 100,
@@ -761,7 +761,7 @@
    "score": 99,
    "success": true,
    "used": 6,
-   "seconds": 2.4,
+   "seconds": 2.2,
    "error": null,
    "metrics": {
     "score": 99,
@@ -778,7 +778,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.4,
+   "seconds": 2.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -795,7 +795,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.2,
+   "seconds": 2.4,
    "error": null,
    "metrics": {
     "score": 100,
@@ -812,7 +812,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.7,
+   "seconds": 2.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -829,7 +829,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.7,
+   "seconds": 3.4,
    "error": null,
    "metrics": {
     "score": 100,
@@ -846,7 +846,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 3.3,
+   "seconds": 3.2,
    "error": null,
    "metrics": {
     "score": 100,

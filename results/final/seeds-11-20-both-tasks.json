@@ -17,7 +17,7 @@
    "score": 100,
    "success": true,
    "used": 9,
-   "seconds": 4.1,
+   "seconds": 4.2,
    "error": null,
    "metrics": {
     "score": 100,
@@ -51,7 +51,7 @@
    "score": 100,
    "success": true,
    "used": 7,
-   "seconds": 2.6,
+   "seconds": 2.8,
    "error": null,
    "metrics": {
     "score": 100,
@@ -136,7 +136,7 @@
    "score": 100,
    "success": true,
    "used": 6,
-   "seconds": 2.1,
+   "seconds": 2.0,
    "error": null,
    "metrics": {
     "score": 100,
@@ -170,7 +170,7 @@
    "score": 100,
    "success": true,
    "used": 8,
-   "seconds": 2.6,
+   "seconds": 2.5,
    "error": null,
    "metrics": {
     "score": 100,
@@ -187,7 +187,7 @@
    "score": 100,
    "success": true,
    "used": 34,
-   "seconds": 4.8,
+   "seconds": 4.7,
    "error": null,
    "metrics": {
     "score": 100,
@@ -216,7 +216,7 @@
    "score": 100,
    "success": true,
    "used": 46,
-   "seconds": 5.4,
+   "seconds": 6.5,
    "error": null,
    "metrics": {
     "score": 100,
@@ -245,7 +245,7 @@
    "score": 100,
    "success": true,
    "used": 22,
-   "seconds": 2.6,
+   "seconds": 3.3,
    "error": null,
    "metrics": {
     "score": 100,
@@ -274,7 +274,7 @@
    "score": 100,
    "success": true,
    "used": 56,
-   "seconds": 6.5,
+   "seconds": 7.6,
    "error": null,
    "metrics": {
     "score": 100,
@@ -303,7 +303,7 @@
    "score": 100,
    "success": true,
    "used": 50,
-   "seconds": 5.6,
+   "seconds": 6.9,
    "error": null,
    "metrics": {
     "score": 100,
@@ -332,7 +332,7 @@
    "score": 100,
    "success": true,
    "used": 58,
-   "seconds": 6.6,
+   "seconds": 7.8,
    "error": null,
    "metrics": {
     "score": 100,
@@ -361,7 +361,7 @@
    "score": 100,
    "success": true,
    "used": 30,
-   "seconds": 3.1,
+   "seconds": 3.9,
    "error": null,
    "metrics": {
     "score": 100,
@@ -390,7 +390,7 @@
    "score": 100,
    "success": true,
    "used": 120,
-   "seconds": 12.8,
+   "seconds": 15.7,
    "error": null,
    "metrics": {
     "score": 100,
@@ -419,7 +419,7 @@
    "score": 100,
    "success": true,
    "used": 58,
-   "seconds": 6.3,
+   "seconds": 7.9,
    "error": null,
    "metrics": {
     "score": 100,
@@ -448,7 +448,7 @@
    "score": 100,
    "success": true,
    "used": 36,
-   "seconds": 4.3,
+   "seconds": 5.1,
    "error": null,
    "metrics": {
     "score": 100,
