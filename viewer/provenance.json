@@ -1,0 +1,109 @@
+{
+  "generated_utc": "2026-12-18T03:27:54Z",
+  "manifest_source": "results/phage_datasets_manifest.json",
+  "inventory_source": "results/staging/ssd_inventory.csv",
+  "provenance_totals": {
+    "cohorts": 5,
+    "accessions": 19,
+    "metadata_ok": 18,
+    "portal_reachable": 19,
+    "wall_s": 15.14
+  },
+  "cohorts": [
+    {
+      "label": "IMG/VR v4",
+      "modality": "Viral UViG (JGI)",
+      "accessions": 1,
+      "metadata_ok": 0,
+      "portal_reachable": 1,
+      "total_bytes": null,
+      "total_counts": null,
+      "total_bases": null
+    },
+    {
+      "label": "ENA assemblies",
+      "modality": "Metagenome assemblies (ENA)",
+      "accessions": 2,
+      "metadata_ok": 2,
+      "portal_reachable": 2,
+      "total_bytes": 191048193423,
+      "total_counts": 867,
+      "total_bases": null
+    },
+    {
+      "label": "SPIRE assemblies",
+      "modality": "SPIRE MAG/assembly studies (ENA)",
+      "accessions": 3,
+      "metadata_ok": 3,
+      "portal_reachable": 3,
+      "total_bytes": 250890163192,
+      "total_counts": 771,
+      "total_bases": null
+    },
+    {
+      "label": "Goat/deer short reads",
+      "modality": "Illumina short reads (SRA/ENA)",
+      "accessions": 7,
+      "metadata_ok": 7,
+      "portal_reachable": 7,
+      "total_bytes": 31941280210,
+      "total_counts": 230955838,
+      "total_bases": 69125779829
+    },
+    {
+      "label": "Hanwoo cattle nanopore",
+      "modality": "ONT nanopore reads (NCBI/ENA)",
+      "accessions": 6,
+      "metadata_ok": 6,
+      "portal_reachable": 6,
+      "total_bytes": 363786086280,
+      "total_counts": 337348723,
+      "total_bases": 366666393498
+    }
+  ],
+  "acknowledgment_jgi": "sequence data were produced by the US Department of Energy Joint Genome Institute, http://www.jgi.doe.gov/, in collaboration with the user community",
+  "ssd_staging": {
+    "hashed_files": 24,
+    "total_staged_items": 30,
+    "excluded_part_files": 6,
+    "total_hashed_bytes": 3559260448
+  },
+  "bounded_sample_metrics": [
+    {
+      "id": "SAMN08777240",
+      "kind": "Assembly (.fa.gz)",
+      "gc_percent": 44.77,
+      "sampled_reads": null,
+      "file": "SAMN08777240-assembled.fa.gz",
+      "bytes": 738039726,
+      "sha256_prefix": "f84cd5b613fc"
+    },
+    {
+      "id": "SAMN08776811",
+      "kind": "Assembly (.fa.gz)",
+      "gc_percent": 44.94,
+      "sampled_reads": null,
+      "file": "SAMN08776811-assembled.fa.gz",
+      "bytes": 336423726,
+      "sha256_prefix": "861ec3e93e47"
+    },
+    {
+      "id": "SAMN08778364",
+      "kind": "Assembly (.fa.gz)",
+      "gc_percent": 38.84,
+      "sampled_reads": null,
+      "file": "SAMN08778364-assembled.fa.gz",
+      "bytes": 277303427,
+      "sha256_prefix": "f5eac75f5b35"
+    },
+    {
+      "id": "SRR12529367_1",
+      "kind": "Short reads (.fastq.gz)",
+      "gc_percent": 44.82,
+      "sampled_reads": 50000,
+      "file": "SRR12529367_1.fastq.gz",
+      "bytes": 939220992,
+      "sha256_prefix": "6b021a750490"
+    }
+  ]
+}

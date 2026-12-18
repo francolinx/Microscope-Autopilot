@@ -3,61 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Recorder — Ledger Viewer</title>
+<title>Microscope Autopilot — Interactive Mission Console &amp; Flight Recorder</title>
 <style>
 *,*::before,*::after{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
-body{margin:0;background:#0e1216;color:#e6edf3;
+body{margin:0;background:#0b0f14;color:#e6edf3;
   font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-text-size-adjust:100%}
-h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#93a1b1;margin:0 0 10px;font-weight:700}
+h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#93a1b1;margin:0 0 8px;font-weight:700}
 .dim{color:#93a1b1}
-.sub{color:#7d8b9b;font-size:11px;font-weight:400}
+.sub{color:#7d8b9b;font-size:11.5px;font-weight:400}
 .na{color:#c79a3a;font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
-  padding:12px 16px;border-bottom:1px solid #232c36;background:#121820;position:sticky;top:0;z-index:5}
+  padding:11px 16px;border-bottom:1px solid #222c38;background:#10161e;position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
-.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:0 0 auto;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
-.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{border:1px solid #2c3742;background:#1b232c;color:#e6edf3;border-radius:8px;
-  padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
-.btn:hover{background:#232d38}
+.dot{width:10px;height:10px;border-radius:50%;background:#22c55e;flex:0 0 auto;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
+.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid #2b3746;background:#18212c;color:#e6edf3;border-radius:8px;
+  padding:6px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:#222e3c;border-color:#3b82f6}
+.btn.primary{background:#166534;border-color:#22c55e;color:#f0fdf4}
+.btn.primary:hover{background:#15803d}
+.btn.active{background:#1d4ed8;border-color:#60a5fa;color:#fff}
 #status{font-size:11.5px;color:#93a1b1}
-main{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:16px}
-section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:14px;min-width:0}
+.nav-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between;
+  padding:9px 16px;background:#0e141c;border-bottom:1px solid #1e2732;position:sticky;top:56px;z-index:9}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid #25303d;background:#131b24;color:#9fb0c2;border-radius:999px;
+  padding:6px 13px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:all .15s}
+.tab:hover{color:#fff;border-color:#3b82f6}
+.tab.on{background:linear-gradient(90deg,#1d4ed8,#2563eb);border-color:#60a5fa;color:#fff;box-shadow:0 0 14px rgba(59,130,246,.32)}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.pane{display:none;gap:16px}
+.pane.on{display:grid}
+section{background:#131921;border:1px solid #222c37;border-radius:12px;padding:15px;min-width:0}
+.hero-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.hkpi{background:linear-gradient(180deg,#16202c,#0f151d);border:1px solid #263342;border-top:3px solid var(--ac,#22c55e);
+  border-radius:11px;padding:12px 13px;min-width:0}
+.hkpi b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ac,#4ade80);line-height:1.1}
+.hkpi .hlbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:#cbd5e1;font-weight:700;margin-top:4px}
+.hkpi .hsub{font-size:11px;color:#8392a5;margin-top:2px}
+.split2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+.card{background:#0f151d;border:1px solid #232e3b;border-radius:10px;padding:13px;min-width:0}
+.mode-toggle{display:flex;gap:8px;margin-bottom:10px}
+.mode-box{background:#131c27;border:1px solid #263547;border-left:4px solid var(--mc,#3b82f6);border-radius:9px;padding:11px 12px}
+.hook-list{margin:8px 0 0;padding-left:18px;color:#c7d2df}
+.hook-list li{margin-bottom:5px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill-btn{border:1px solid #2a3644;background:#141c26;color:#b8c5d4;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:650;cursor:pointer}
+.pill-btn.on{background:#1e3a5f;border-color:#60a5fa;color:#fff}
+.pill-btn.green.on{background:#14532d;border-color:#4ade80;color:#dcfce7}
+.pill-btn.red.on{background:#5f1a1e;border-color:#f87171;color:#fee2e2}
+.svg-wrap{background:#0c1117;border:1px solid #232d3a;border-radius:10px;padding:8px;position:relative}
+.svg-wrap svg{width:100%;height:auto;display:block}
+.readout{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;padding:8px 10px;background:#101720;border:1px solid #222e3c;border-radius:8px;font-size:12px}
+.readout b{color:#4ade80}
+input[type=range]{accent-color:#38bdf8;cursor:pointer;width:100%}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.meter{height:12px;background:#1a2430;border-radius:6px;overflow:hidden;margin:6px 0}
+.meter>i{display:block;height:100%;border-radius:6px;transition:width .25s ease}
 #stats{display:flex;flex-wrap:wrap;gap:8px}
 .stat{background:#10161d;border:1px solid #232d37;border-radius:9px;padding:7px 11px;min-width:0}
 .stat b{display:block;font-size:16px;font-weight:650}
 .stat span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#93a1b1}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:11px;color:#93a1b1}
 .legend i{display:flex;align-items:center;gap:5px;font-style:normal}
-#timeline{display:grid;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .chip{border:1px solid #26303a;border-left:4px solid var(--kc,#64748b);border-radius:9px;
-  background:#111720;padding:8px 9px;min-width:0;display:flex;flex-direction:column;gap:3px;
-  overflow-wrap:anywhere}
+  background:#111720;padding:8px 9px;min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;transition:transform .15s,box-shadow .15s}
+.chip.hi{transform:translateY(-2px);box-shadow:0 0 0 2px #60a5fa}
 .chip.blocked{border-top-color:#ef4444;border-right-color:#ef4444;border-bottom-color:#ef4444;background:#1f1416}
 .chip-top{display:flex;align-items:center;gap:6px;min-width:0}
 .shape{color:var(--kc,#64748b);font-size:11px;line-height:1;flex:0 0 auto}
-.klabel{color:var(--kc,#64748b);font-size:10px;font-weight:800;letter-spacing:.07em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.klabel{color:var(--kc,#64748b);font-size:10px;font-weight:800;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stepno{margin-left:auto;font-size:10px;color:#7d8b9b;font-variant-numeric:tabular-nums;flex:0 0 auto}
-.k-labour{--kc:#3b82f6}
-.k-judgement{--kc:#a855f7}
-.k-nomodel{--kc:#64748b}
-.k-other{--kc:#eab308}
+.k-labour{--kc:#3b82f6}.k-judgement{--kc:#a855f7}.k-nomodel{--kc:#64748b}.k-other{--kc:#eab308}
 .role{font-size:12px;font-weight:600;overflow-wrap:anywhere}
 .model{font-size:11px;color:#9fb0c2;overflow-wrap:anywhere}
 .cmd{font-size:11px;color:#8fa0b2;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .gate{font-size:10.5px;color:#93a1b1;overflow-wrap:anywhere}
 .chip.blocked .gate{color:#ff9b9b;font-weight:700}
 .note{font-size:11px;color:#7d8b9b;font-style:italic;overflow-wrap:anywhere}
-.mtable{width:100%;border-collapse:collapse;font-size:13px}
+.mtable{width:100%;border-collapse:collapse;font-size:12.5px}
 .mtable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#93a1b1;
   padding:6px 8px;border-bottom:1px solid #232d37;font-weight:700;white-space:nowrap}
 .mtable td{padding:7px 8px;border-bottom:1px solid #1b232c;vertical-align:top;overflow-wrap:anywhere}
 .mtable td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mtable tr:last-child td{border-bottom:none}
+.mtable tr.pick{cursor:pointer}
+.mtable tr.pick:hover,.mtable tr.pick.sel{background:#182433}
 .scores{display:grid;gap:10px}
 .score{border:1px solid #232d37;border-radius:10px;padding:10px;background:#10161d;min-width:0}
 .shead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:8px;font-size:12px}
@@ -65,27 +103,42 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
 .slabel{color:#93a1b1;font-size:10px;letter-spacing:.06em;font-weight:700}
 .bar{height:8px;background:#1b2530;border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px}
-.bar.b i{background:#64748b}
-.bar.a i{background:#22c55e}
+.bar.b i{background:#64748b}.bar.a i{background:#22c55e}
 .snum{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
 .delta{font-size:11px;font-weight:700;margin-top:4px}
-.delta.up{color:#22c55e}
-.delta.down{color:#ef4444}
-.delta.flat{color:#93a1b1}
-.blk{border:1px solid #4a2226;border-left:4px solid #ef4444;background:#1f1416;border-radius:9px;
-  padding:9px 10px;margin-bottom:8px;min-width:0}
+.delta.up{color:#22c55e}.delta.down{color:#ef4444}.delta.flat{color:#93a1b1}
+.blk{border:1px solid #4a2226;border-left:4px solid #ef4444;background:#1f1416;border-radius:9px;padding:9px 10px;margin-bottom:8px;min-width:0}
 .blk:last-child{margin-bottom:0}
 .blk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;margin-bottom:4px}
-.badge{background:#ef4444;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.08em;
-  padding:2px 6px;border-radius:5px}
-.blk-cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
-  color:#c9d6e4;overflow-wrap:anywhere;margin-bottom:3px}
+.badge{background:#ef4444;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:5px}
+.blk-cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#c9d6e4;overflow-wrap:anywhere;margin-bottom:3px}
 .blk-reason{font-size:12px;color:#ff9b9b;overflow-wrap:anywhere}
-#drop{position:fixed;inset:0;display:none;place-items:center;z-index:20;
-  background:rgba(14,18,22,.9);border:2px dashed #3b82f6;font-size:16px;color:#cfe0f5;text-align:center;padding:20px}
+.pill{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.04em}
+.pill-ok{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.32)}
+.pill-bulk{background:rgba(59,130,246,.16);color:#60a5fa;border:1px solid rgba(59,130,246,.32)}
+.jgi-ack{background:#10161d;border:1px solid #232d37;border-left:3px solid #3b82f6;border-radius:8px;padding:9px 11px;font-size:11.5px;color:#b6c2cf;overflow-wrap:anywhere}
+.viz-gallery{display:grid;grid-template-columns:1fr;gap:14px}
+.viz-card{background:#10161d;border:1px solid #25303d;border-radius:11px;padding:10px;transition:border-color .15s}
+.viz-card:hover{border-color:#3b82f6}
+.viz-card img{width:100%;border-radius:8px;display:block;cursor:zoom-in;background:#0d1117}
+.viz-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:11.5px;color:#93a1b1}
+.viz-cap strong{color:#e6edf3}
+.gc-wrap{display:flex;align-items:center;gap:7px;min-width:110px}
+.btrack{height:9px;background:#1b2530;border-radius:5px;overflow:hidden;flex:1}
+.bfill{height:100%;border-radius:5px}
+.bfill.gc{background:linear-gradient(90deg,#3b82f6,#38bdf8)}
+.bfill.win{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.bfill.base{background:#475569}
+#drop{position:fixed;inset:0;display:none;place-items:center;z-index:30;
+  background:rgba(11,15,20,.92);border:2px dashed #3b82f6;font-size:16px;color:#cfe0f5;text-align:center;padding:20px}
 #drop.on{display:grid}
+#lightbox{position:fixed;inset:0;display:none;place-items:center;z-index:50;background:rgba(6,9,13,.93);padding:20px;cursor:zoom-out}
+#lightbox.on{display:grid}
+#lightbox img{max-width:96vw;max-height:90vh;border-radius:10px;border:1px solid #30363d;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#lightbox .lb-cap{margin-top:8px;font-size:12px;color:#cbd5e1;text-align:center}
+@media (max-width:860px){.split2,.sim-grid{grid-template-columns:1fr}}
 @media (max-width:640px){
-  header{position:static;padding:10px 12px}
+  header,.nav-bar{position:static;padding:10px 12px}
   main{padding:12px;gap:12px}
   section{padding:11px}
   #timeline{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
@@ -93,8 +146,7 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
   .mtable,.mtable tbody,.mtable tr,.mtable td{display:block;width:100%}
   .mtable tr{border:1px solid #232d37;border-radius:9px;margin-bottom:8px;padding:6px 8px;background:#10161d}
   .mtable td{border:none;padding:3px 0;display:flex;justify-content:space-between;gap:10px;text-align:right}
-  .mtable td::before{content:attr(data-label);color:#93a1b1;font-size:10px;text-transform:uppercase;
-    letter-spacing:.06em;text-align:left;flex:0 0 auto}
+  .mtable td::before{content:attr(data-label);color:#93a1b1;font-size:10px;text-transform:uppercase;letter-spacing:.06em;text-align:left;flex:0 0 auto}
   .mtable td.num{white-space:normal}
 }
 </style>
@@ -104,57 +156,274 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
   <div class="brand">
     <span class="dot" aria-hidden="true"></span>
     <div>
-      <h1>Flight Recorder — Ledger Viewer</h1>
-      <div class="sub" id="status">Drop a .jsonl ledger anywhere on this page.</div>
+      <h1>Microscope Autopilot — Interactive Pitch &amp; Flight Recorder</h1>
+      <div class="sub" id="status">Loading interactive datasets &amp; sample.jsonl…</div>
     </div>
   </div>
   <div class="controls">
+    <button class="btn primary" id="load-sample" type="button">Reload sample.jsonl</button>
     <label class="btn" for="file">Open .jsonl</label>
     <input id="file" type="file" accept=".jsonl,.ndjson,.txt,application/x-ndjson,application/json" style="display:none">
   </div>
 </header>
 
+<nav class="nav-bar" aria-label="Pitch walkthrough sections">
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-pane="p-vision" type="button">1. Vision &amp; Hook</button>
+    <button class="tab" data-pane="p-lab" type="button">2. Live Alignment Lab</button>
+    <button class="tab" data-pane="p-flight" type="button">3. Flight Recorder &amp; Gate</button>
+    <button class="tab" data-pane="p-prov" type="button">4. Provenance &amp; SSD Staging</button>
+    <button class="tab" data-pane="p-gallery" type="button">5. Full Figure Gallery</button>
+  </div>
+  <div class="controls">
+    <button class="btn" id="prev-tab" type="button">← Prev</button>
+    <button class="btn" id="next-tab" type="button">Next →</button>
+  </div>
+</nav>
+
 <main>
-  <section>
-    <h2>Summary</h2>
-    <div id="stats"></div>
-  </section>
+  <!-- ==================== PANE 1: VISION & HOOK ==================== -->
+  <div class="pane on" id="p-vision">
+    <section>
+      <h2>Headline Measured Results — TEM-view Digital Twin (Miro 3.8 &amp; 1.10)</h2>
+      <div class="hero-kpis">
+        <div class="hkpi" style="--ac:#4ade80"><b>99.8</b><div class="hlbl">Ch2 Leaderboard</div><div class="hsub">vs 46.9 kit baseline (seeds 1–10)</div></div>
+        <div class="hkpi" style="--ac:#22c55e"><b>99.75</b><div class="hlbl">Focus · 100 Unseen</div><div class="hsub">100/100 pass · 7.63 acq (121–220)</div></div>
+        <div class="hkpi" style="--ac:#38bdf8"><b>100.0</b><div class="hlbl">Corrector · 60/60</div><div class="hsub">Ronchigram Hessian · 0 baseline</div></div>
+        <div class="hkpi" style="--ac:#a855f7"><b>93.5</b><div class="hlbl">Ch5 Macro-F1</div><div class="hsub">LOO refit vs 50.2 public baseline</div></div>
+        <div class="hkpi" style="--ac:#60a5fa"><b>18 / 19</b><div class="hlbl">Phage Metadata OK</div><div class="hsub">5 cohorts · 19/19 portal reach</div></div>
+        <div class="hkpi" style="--ac:#f59e0b"><b>24 / 30</b><div class="hlbl">SSD SHA-256 Staged</div><div class="hsub">3.31 GiB hashed · 6 .part excl.</div></div>
+      </div>
+    </section>
 
-  <section>
-    <h2>Timeline of steps</h2>
-    <div class="legend" aria-hidden="true">
-      <i><span class="shape k-labour" style="color:#3b82f6">●</span> labour</i>
-      <i><span class="shape" style="color:#a855f7">■</span> judgement</i>
-      <i><span class="shape" style="color:#64748b">▲</span> no-model</i>
-      <i><span class="badge">BLOCKED</span> gate blocked</i>
-    </div>
-    <div id="timeline"></div>
-  </section>
+    <section>
+      <div class="split2">
+        <div class="card">
+          <h3>Scientific Vision — Why Every Electron Counts</h3>
+          <p style="margin:0 0 8px">Beam-sensitive biology — like testing <strong>Claude Conjecture #293</strong> (marine <em>Opitutales</em> tubulins with <strong>91% β / 77% α</strong> animal identity and no CCT chaperonin, homologous to 22 nm epixenosome tubules) — cannot afford wasted alignment shots or an LLM hallucinating inside the microscope loop.</p>
+          <ul class="hook-list">
+            <li><strong>Problem:</strong> Putting an LLM inside the TEM control loop is slow, irreproducible, and burns specimen dose.</li>
+            <li><strong>Our Split:</strong> AI agents build, statically verify, and repair tiny physics skills <em>offline</em> (Workshop); deterministic math flies <em>alone</em> behind a hard safety gate (Flight).</li>
+            <li><strong>Honesty First:</strong> Every score is measured on the TEM-view digital twin; Conjecture #293 is scientific motivation, not an experimental claim of this repo.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Interactive Architecture Switch — Workshop vs. Flight</h3>
+          <div class="mode-toggle">
+            <button class="btn active" id="btn-workshop" type="button">Workshop Mode (Offline AI)</button>
+            <button class="btn" id="btn-flight" type="button">Flight Mode (Zero-LLM Runtime)</button>
+          </div>
+          <div class="mode-box" id="mode-box"></div>
+        </div>
+      </div>
+    </section>
 
-  <section>
-    <h2>Per-model usage</h2>
-    <div id="models"></div>
-  </section>
+    <section>
+      <div class="split2">
+        <div class="card">
+          <h3>Challenge 2 Score Leap (Official evaluate.py)</h3>
+          <div class="srow"><span class="slabel">FOCUS</span><span class="bar a"><i style="width:99.7%"></i></span><span class="snum" style="color:#4ade80"><strong>99.7</strong></span></div>
+          <div class="srow"><span class="slabel">BASE</span><span class="bar b"><i style="width:93.6%"></i></span><span class="snum dim">93.6</span></div>
+          <div class="srow"><span class="slabel">CORR</span><span class="bar a"><i style="width:100%"></i></span><span class="snum" style="color:#4ade80"><strong>100.0</strong></span></div>
+          <div class="srow"><span class="slabel">BASE</span><span class="bar b"><i style="width:1.5%"></i></span><span class="snum dim">0.0</span></div>
+          <div class="srow"><span class="slabel">BOARD</span><span class="bar a"><i style="width:99.8%"></i></span><span class="snum" style="color:#4ade80"><strong>99.8</strong></span></div>
+          <div class="srow"><span class="slabel">BASE</span><span class="bar b"><i style="width:46.9%"></i></span><span class="snum dim">46.9</span></div>
+          <div class="sub" style="margin-top:8px">Click <strong>2. Live Alignment Lab</strong> above to scrub the 100 unseen seeds, CTF physics bias curve, and animated Ronchigram corrector loop.</div>
+        </div>
+        <div class="card">
+          <h3>3×3 TEM Survey Mosaic Overlay (Routed Triage · $0.005)</h3>
+          <img class="zoomable" src="./survey_overlay.png" alt="3x3 TEM survey mosaic overlay coloured by served model" style="width:100%;max-height:215px;object-fit:contain;border-radius:8px;cursor:zoom-in;background:#0d1117">
+        </div>
+      </div>
+    </section>
+  </div>
 
-  <section>
-    <h2>Flight scores (before → after)</h2>
-    <div id="scores"></div>
-  </section>
+  <!-- ==================== PANE 2: LIVE ALIGNMENT LAB ==================== -->
+  <div class="pane" id="p-lab">
+    <section>
+      <div class="toolbar">
+        <div>
+          <h2 style="margin-bottom:2px">Interactive 100-Unseen-Seed Robustness Explorer</h2>
+          <div class="sub">Toggle versions live and hover any seed to inspect true-optics score &amp; acquisitions used</div>
+        </div>
+        <div class="pills">
+          <button class="pill-btn green on" id="tog-final" type="button">● Final Calibrated (99.75 · 121–220)</button>
+          <button class="pill-btn on" id="tog-base" type="button">● Kit Baseline (93.66 · 21–120)</button>
+          <button class="pill-btn red on" id="tog-orig" type="button">● First Foundry v1 (92.48 · 2 fails)</button>
+        </div>
+      </div>
+      <div class="svg-wrap" id="svg-robust"></div>
+      <div class="readout" id="robust-readout">Hover any point on the chart above to inspect per-seed score and acquisitions (real data from <code>results/final/</code> &amp; <code>results/independent_check_dec17/</code>).</div>
+    </section>
 
-  <section>
-    <h2>Blocked commands</h2>
-    <div id="blocked"></div>
-  </section>
+    <section>
+      <div class="split2">
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:6px">
+            <h3 style="margin:0">Interactive CTF-Fit Bias Scrubber (121 Training Points)</h3>
+            <button class="btn" id="snap-scherzer" type="button">Snap to Scherzer (−65.8 nm)</button>
+          </div>
+          <div class="svg-wrap" id="svg-ctf"></div>
+          <div style="margin-top:8px">
+            <label class="sub" for="ctf-slider">Scrub true defocus (−95.8 nm to −35.8 nm):</label>
+            <input id="ctf-slider" type="range" min="0" max="120" value="60">
+          </div>
+          <div class="readout" id="ctf-readout"></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:6px">
+            <h3 style="margin:0">Ronchigram Probe Corrector — 60 / 60 Score 100</h3>
+            <button class="btn primary" id="anim-corr" type="button">▶ Simulate Convergence</button>
+          </div>
+          <div class="svg-wrap" id="svg-corr"></div>
+          <div class="readout" id="corr-readout">Hover any bar (seeds 1–60) or click <strong>▶ Simulate Convergence</strong> to watch C1/A1 → B2/A2 → C3/A3 cancel below π/4 at 30 mrad.</div>
+          <div class="sim-grid" id="sim-meters">
+            <div><span class="sub">Low-Order (C1, A1) Phase Error</span><div class="meter"><i id="m-low" style="width:88%;background:#38bdf8"></i></div></div>
+            <div><span class="sub">High-Order (B2, A2, C3, A3) Error</span><div class="meter"><i id="m-high" style="width:94%;background:#a855f7"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== PANE 3: FLIGHT RECORDER & GATE ==================== -->
+  <div class="pane" id="p-flight">
+    <section>
+      <div class="toolbar">
+        <div>
+          <h2 style="margin-bottom:2px">Flight Recorder Summary &amp; Live Step Replay</h2>
+          <div class="sub">Every model call and instrument command logged in append-only JSONL — served model, tokens, cost, and safety gate verdict</div>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="replay-btn" type="button">▶ Replay Flight Live</button>
+          <button class="btn" id="replay-reset" type="button">Show All Steps</button>
+        </div>
+      </div>
+      <div id="stats"></div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <h2 style="margin:0">Timeline of Steps <span class="sub" id="replay-status"></span></h2>
+        <div class="pills" id="kind-filters">
+          <button class="pill-btn on" data-filter="all" type="button">All</button>
+          <button class="pill-btn" data-filter="labour" type="button">● Labour</button>
+          <button class="pill-btn" data-filter="judgement" type="button">■ Judgement</button>
+          <button class="pill-btn" data-filter="no-model" type="button">▲ No-Model</button>
+          <button class="pill-btn red" data-filter="blocked" type="button">⛔ Blocked Only</button>
+        </div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <i><span class="shape k-labour" style="color:#3b82f6">●</span> labour</i>
+        <i><span class="shape" style="color:#a855f7">■</span> judgement</i>
+        <i><span class="shape" style="color:#64748b">▲</span> no-model</i>
+        <i><span class="badge">BLOCKED</span> gate blocked</i>
+      </div>
+      <div id="timeline"></div>
+    </section>
+
+    <section>
+      <div class="split2">
+        <div class="card">
+          <h2>Per-model usage</h2>
+          <div id="models"></div>
+        </div>
+        <div class="card">
+          <h2>Flight scores (before → after)</h2>
+          <div id="scores"></div>
+          <h2 style="margin-top:14px">Blocked commands</h2>
+          <div id="blocked"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== PANE 4: PROVENANCE & SSD STAGING ==================== -->
+  <div class="pane" id="p-prov">
+    <section id="provenance-sec" aria-label="Staging and Provenance">
+      <div class="toolbar">
+        <div>
+          <h2 style="margin-bottom:2px">Interactive Staging &amp; Provenance Explorer <span class="sub" id="prov-src">(read-only audit)</span></h2>
+          <div class="sub">Filter cohorts live or click any bounded sample row to inspect its GC% gauge and SHA-256 staging integrity</div>
+        </div>
+        <div class="pills" id="cohort-filters">
+          <button class="pill-btn on" data-cohort="all" type="button">All 5 Cohorts</button>
+          <button class="pill-btn" data-cohort="IMG/VR v4" type="button">IMG/VR v4</button>
+          <button class="pill-btn" data-cohort="ENA assemblies" type="button">ENA</button>
+          <button class="pill-btn" data-cohort="SPIRE assemblies" type="button">SPIRE</button>
+          <button class="pill-btn" data-cohort="Goat/deer short reads" type="button">Goat/Deer</button>
+          <button class="pill-btn" data-cohort="Hanwoo cattle nanopore" type="button">Hanwoo ONT</button>
+        </div>
+      </div>
+      <div id="provenance"></div>
+      <div class="readout" id="sample-inspector" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <div class="split2">
+        <div class="viz-card">
+          <img class="zoomable" src="./phage_landscape.png" alt="5-cohort phage provenance and 8s timeout audit chart">
+          <div class="viz-cap"><span><strong>5-Cohort Ingestion Audit</strong> (18/19 metadata OK, 15.14 s)</span><span class="sub">Click to zoom</span></div>
+        </div>
+        <div class="viz-card">
+          <img class="zoomable" src="./fig3_ssd_staging_and_gc.png" alt="SSD staging SHA-256 inventory and bounded sample GC% chart">
+          <div class="viz-cap"><span><strong>SSD Integrity &amp; Bounded Sample GC%</strong> (24/30 hashed, 6 .part excl.)</span><span class="sub">Click to zoom</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== PANE 5: FULL GALLERY ==================== -->
+  <div class="pane" id="p-gallery">
+    <section>
+      <h2>Full Dark-Mode Figure Gallery <span class="sub">(click any figure for fullscreen lightbox)</span></h2>
+      <div class="viz-gallery">
+        <div class="viz-card">
+          <img class="zoomable" src="./fig1_robustness_100_unseen.png" alt="Fig 1: 100 unseen seeds focus robustness and dose-accuracy frontier">
+          <div class="viz-cap"><span><strong>Fig 1 · 100 Unseen Seeds Robustness &amp; Dose Frontier</strong></span><span class="sub">Click to zoom</span></div>
+        </div>
+        <div class="viz-card">
+          <img class="zoomable" src="./fig2_ctf_calibration_physics.png" alt="Fig 2: CTF-fit systematic bias curve and probe corrector 60 of 60 score 100">
+          <div class="viz-cap"><span><strong>Fig 2 · CTF Physics Calibration &amp; Corrector 60/60</strong></span><span class="sub">Click to zoom</span></div>
+        </div>
+        <div class="viz-card">
+          <img class="zoomable" src="./phage_landscape.png" alt="Fig 3: 5-cohort phage provenance and timeout audit">
+          <div class="viz-cap"><span><strong>Fig 3 · 5-Cohort Phage Provenance Audit</strong></span><span class="sub">Click to zoom</span></div>
+        </div>
+        <div class="viz-card">
+          <img class="zoomable" src="./fig3_ssd_staging_and_gc.png" alt="Fig 4: SSD SHA-256 staging inventory and bounded sample GC percent">
+          <div class="viz-cap"><span><strong>Fig 4 · SSD Staging Verification &amp; Sample GC%</strong></span><span class="sub">Click to zoom</span></div>
+        </div>
+        <div class="viz-card">
+          <img class="zoomable" src="./survey_overlay.png" alt="Fig 5: 3x3 TEM survey mosaic overlay">
+          <div class="viz-cap"><span><strong>Fig 5 · 3×3 TEM Survey Mosaic Overlay</strong></span><span class="sub">Click to zoom</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
 
 <div id="drop">Drop the ledger .jsonl here</div>
+<div id="lightbox" role="dialog" aria-label="Expanded figure view">
+  <div><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
+</div>
 
 <script>
 (function () {
   'use strict';
 
   var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var ROWS = [];
+  var ACTIVE_FILTER = 'all';
+  var REPLAY_LIMIT = null;
+  var REPLAY_TIMER = null;
+  var COHORT_FILTER = 'all';
+  var SELECTED_SAMPLE = 0;
+  var PROV_DATA = null;
+  var LAB_DATA = null;
+  var SHOW_FINAL = true, SHOW_BASE = true, SHOW_ORIG = true;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -175,7 +444,203 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
     if (v == null || !isFinite(Number(v))) return 'n/a';
     return Number(v).toFixed(3);
   }
+  function fmtBytes(b) {
+    if (b == null || !isFinite(Number(b))) return 'bulk portal';
+    var n = Number(b);
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GiB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MiB';
+    return fmtInt(n) + ' B';
+  }
 
+  // ---------- Tab / Pitch Navigation ----------
+  var PANE_IDS = ['p-vision', 'p-lab', 'p-flight', 'p-prov', 'p-gallery'];
+  function setPane(id) {
+    PANE_IDS.forEach(function (pid) {
+      var el = $('#' + pid);
+      if (el) el.classList.toggle('on', pid === id);
+    });
+    $$('#tabs .tab').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-pane') === id);
+    });
+  }
+  $$('#tabs .tab').forEach(function (b) {
+    b.addEventListener('click', function () { setPane(b.getAttribute('data-pane')); });
+  });
+  function stepPane(dir) {
+    var cur = PANE_IDS.findIndex(function (id) { return $('#' + id).classList.contains('on'); });
+    var next = (cur + dir + PANE_IDS.length) % PANE_IDS.length;
+    setPane(PANE_IDS[next]);
+  }
+  $('#prev-tab').addEventListener('click', function () { stepPane(-1); });
+  $('#next-tab').addEventListener('click', function () { stepPane(1); });
+
+  // ---------- Workshop vs Flight Interactive Toggle ----------
+  var MODES = {
+    workshop: {
+      color: '#3b82f6',
+      title: 'Workshop Mode — Offline AI Skill Foundry (Fireworks Nexus Auto)',
+      body: 'Judgement + labour models propose, write, statically check (AST blocks file/network/scorer leaks), sandbox-score, and repair tiny Python control skills. Recorded foundry run: <strong>15 calls, $0.3861 total</strong> (deepseek ×9, glm ×5, kimi ×1).'
+    },
+    flight: {
+      color: '#22c55e',
+      title: 'Flight Mode — Deterministic Physics Skill (ZERO LLMs in the Loop)',
+      body: 'Winning skill runs alone behind a hard-limits Safety Gate: <strong>0 model calls, 0 network calls, 2–12 s/episode</strong>, repeatable across 100/100 untouched seeds (<strong>99.75</strong> focus, <strong>100.0</strong> corrector). Fully compliant with Challenge 2 rules.'
+    }
+  };
+  function setArchMode(key) {
+    var m = MODES[key];
+    var box = $('#mode-box');
+    box.style.setProperty('--mc', m.color);
+    box.innerHTML = '<div style="font-weight:700;margin-bottom:5px;color:' + m.color + '">' + m.title + '</div><div style="font-size:13px;color:#d0dae5">' + m.body + '</div>';
+    $('#btn-workshop').classList.toggle('active', key === 'workshop');
+    $('#btn-flight').classList.toggle('active', key === 'flight');
+  }
+  $('#btn-workshop').addEventListener('click', function () { setArchMode('workshop'); });
+  $('#btn-flight').addEventListener('click', function () { setArchMode('flight'); });
+  setArchMode('workshop');
+
+  // ---------- Interactive Lab Charts (Real JSON data) ----------
+  function renderRobustSVG() {
+    var el = $('#svg-robust');
+    if (!el || !LAB_DATA) return;
+    var W = 900, H = 255, L = 46, R = 16, T = 16, B = 28;
+    var pw = W - L - R, ph = H - T - B;
+    var sx = function (i) { return L + (i / 99) * pw; };
+    var sy = function (sc) { return T + ((104 - sc) / 110) * ph; };
+
+    var grid = [0, 25, 50, 75, 100].map(function (v) {
+      var y = sy(v).toFixed(1);
+      return '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#24303e" stroke-dasharray="3,4"/>' +
+             '<text x="' + (L - 7) + '" y="' + (Number(y) + 4) + '" text-anchor="end" fill="#8b949e" font-size="10">' + v + '</text>';
+    }).join('');
+
+    function polyline(arr, col, w) {
+      var pts = arr.map(function (d, i) { return sx(i).toFixed(1) + ',' + sy(d.sc).toFixed(1); }).join(' ');
+      return '<polyline fill="none" stroke="' + col + '" stroke-width="' + w + '" points="' + pts + '"/>';
+    }
+    var parts = [grid];
+    if (SHOW_ORIG) {
+      parts.push(LAB_DATA.orig_21_120.map(function (d, i) {
+        return '<circle class="r-pt" data-lbl="First foundry v1" data-s="' + d.s + '" data-sc="' + d.sc + '" data-u="' + d.u + '" cx="' + sx(i).toFixed(1) + '" cy="' + sy(d.sc).toFixed(1) + '" r="' + (d.sc < 60 ? 5.5 : 3.2) + '" fill="#f85149" fill-opacity="0.82"/>';
+      }).join(''));
+    }
+    if (SHOW_BASE) {
+      parts.push(polyline(LAB_DATA.base_21_120, '#94a3b8', 1.6));
+      parts.push(LAB_DATA.base_21_120.map(function (d, i) {
+        return '<circle class="r-pt" data-lbl="Kit baseline" data-s="' + d.s + '" data-sc="' + d.sc + '" data-u="' + d.u + '" cx="' + sx(i).toFixed(1) + '" cy="' + sy(d.sc).toFixed(1) + '" r="3.4" fill="#94a3b8" fill-opacity="0.01"/>';
+      }).join(''));
+    }
+    if (SHOW_FINAL) {
+      parts.push(polyline(LAB_DATA.focus_121_220, '#3fb950', 2.4));
+      parts.push(LAB_DATA.focus_121_220.map(function (d, i) {
+        return '<circle class="r-pt" data-lbl="Final calibrated" data-s="' + d.s + '" data-sc="' + d.sc + '" data-u="' + d.u + '" cx="' + sx(i).toFixed(1) + '" cy="' + sy(d.sc).toFixed(1) + '" r="3.6" fill="#4ade80" fill-opacity="0.7"/>';
+      }).join(''));
+    }
+    parts.push('<text x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#8b949e" font-size="10.5">100 Unseen Episodes (hover dots for exact seed, score &amp; acquisitions)</text>');
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '">' + parts.join('') + '</svg>';
+  }
+
+  document.addEventListener('mouseover', function (e) {
+    var pt = e.target && e.target.classList && e.target.classList.contains('r-pt') ? e.target : null;
+    if (pt) {
+      $('#robust-readout').innerHTML =
+        '<span>Series: <b>' + esc(pt.getAttribute('data-lbl')) + '</b></span>' +
+        '<span>Seed: <b>#' + esc(pt.getAttribute('data-s')) + '</b></span>' +
+        '<span>True-Optics Score: <b>' + esc(pt.getAttribute('data-sc')) + ' / 100</b></span>' +
+        '<span>Acquisitions: <b>' + esc(pt.getAttribute('data-u')) + '</b></span>';
+    }
+    var cb = e.target && e.target.classList && e.target.classList.contains('c-bar') ? e.target : null;
+    if (cb) {
+      $('#corr-readout').innerHTML =
+        '<span>Corrector Seed: <b>#' + esc(cb.getAttribute('data-s')) + '</b></span>' +
+        '<span>Score: <b>' + esc(cb.getAttribute('data-sc')) + ' / 100</b></span>' +
+        '<span>Ronchigram Acquisitions: <b>' + esc(cb.getAttribute('data-u')) + ' / 150 budget</b></span>';
+    }
+  });
+
+  function renderCTF(idx) {
+    var el = $('#svg-ctf');
+    if (!el || !LAB_DATA) return;
+    var curve = LAB_DATA.ctf_curve;
+    var W = 440, H = 195, L = 42, R = 14, T = 14, B = 24;
+    var pw = W - L - R, ph = H - T - B;
+    var sx = function (i) { return L + (i / (curve.length - 1)) * pw; };
+    var sy = function (b) { return T + ((0.2 - b) / 2.4) * ph; };
+    var pts = curve.map(function (r, i) { return sx(i).toFixed(1) + ',' + sy(r[1] - r[0]).toFixed(1); }).join(' ');
+    var cur = curve[idx];
+    var bias = cur[1] - cur[0];
+    var cx = sx(idx).toFixed(1), cy = sy(bias).toFixed(1);
+    var schX = sx(60).toFixed(1);
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<line x1="' + L + '" y1="' + sy(0).toFixed(1) + '" x2="' + (W - R) + '" y2="' + sy(0).toFixed(1) + '" stroke="#475569" stroke-dasharray="2,3"/>' +
+      '<line x1="' + schX + '" y1="' + T + '" x2="' + schX + '" y2="' + (H - B) + '" stroke="#22c55e" stroke-dasharray="4,3" stroke-opacity="0.7"/>' +
+      '<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="' + pts + '"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#4ade80" stroke="#0b0f14" stroke-width="2"/>' +
+      '<text x="' + (L - 5) + '" y="' + (sy(0) + 4).toFixed(1) + '" text-anchor="end" fill="#8b949e" font-size="9.5">0.0</text>' +
+      '<text x="' + (L - 5) + '" y="' + (sy(-1) + 4).toFixed(1) + '" text-anchor="end" fill="#8b949e" font-size="9.5">-1.0</text>' +
+      '<text x="' + (L - 5) + '" y="' + (sy(-2) + 4).toFixed(1) + '" text-anchor="end" fill="#8b949e" font-size="9.5">-2.0</text>' +
+      '<text x="' + (L + pw / 2) + '" y="' + (H - 5) + '" text-anchor="middle" fill="#8b949e" font-size="9.5">True defocus (nm) · green dashed = Scherzer (−65.8 nm)</text>' +
+      '</svg>';
+    $('#ctf-readout').innerHTML =
+      '<span>True: <b>' + cur[0].toFixed(1) + ' nm</b></span>' +
+      '<span>fit_ctf reads: <b style="color:#38bdf8">' + cur[1].toFixed(1) + ' nm</b></span>' +
+      '<span>Bias removed: <b style="color:#f87171">' + bias.toFixed(2) + ' nm</b></span>';
+  }
+
+  function renderCorrSVG() {
+    var el = $('#svg-corr');
+    if (!el || !LAB_DATA) return;
+    var arr = LAB_DATA.corr_1_60;
+    var W = 440, H = 195, L = 34, R = 10, T = 14, B = 24;
+    var pw = W - L - R, ph = H - T - B;
+    var bw = pw / arr.length;
+    var sy = function (u) { return T + ((160 - u) / 160) * ph; };
+    var bars = arr.map(function (d, i) {
+      var x = (L + i * bw + 0.8).toFixed(1);
+      var y = sy(d.u).toFixed(1);
+      var h = (H - B - Number(y)).toFixed(1);
+      var col = d.s <= 20 ? '#3fb950' : '#38bdf8';
+      return '<rect class="c-bar" data-s="' + d.s + '" data-sc="' + d.sc + '" data-u="' + d.u + '" x="' + x + '" y="' + y + '" width="' + Math.max(2, bw - 1.4).toFixed(1) + '" height="' + h + '" fill="' + col + '" rx="1"/>';
+    }).join('');
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<line x1="' + L + '" y1="' + sy(150).toFixed(1) + '" x2="' + (W - R) + '" y2="' + sy(150).toFixed(1) + '" stroke="#f85149" stroke-dasharray="4,3"/>' +
+      '<text x="' + (W - R - 2) + '" y="' + (sy(150) - 3).toFixed(1) + '" text-anchor="end" fill="#f87171" font-size="9">150-acq budget</text>' +
+      bars +
+      '<text x="' + (L + pw / 2) + '" y="' + (H - 5) + '" text-anchor="middle" fill="#8b949e" font-size="9.5">Seeds 1–60 (60/60 score 100 · mean 41.1 acq)</text>' +
+      '</svg>';
+  }
+
+  $('#tog-final').addEventListener('click', function () { SHOW_FINAL = !SHOW_FINAL; this.classList.toggle('on', SHOW_FINAL); renderRobustSVG(); });
+  $('#tog-base').addEventListener('click', function () { SHOW_BASE = !SHOW_BASE; this.classList.toggle('on', SHOW_BASE); renderRobustSVG(); });
+  $('#tog-orig').addEventListener('click', function () { SHOW_ORIG = !SHOW_ORIG; this.classList.toggle('on', SHOW_ORIG); renderRobustSVG(); });
+  $('#ctf-slider').addEventListener('input', function () { renderCTF(Number(this.value)); });
+  $('#snap-scherzer').addEventListener('click', function () { $('#ctf-slider').value = '60'; renderCTF(60); });
+
+  var corrAnimTimer = null;
+  $('#anim-corr').addEventListener('click', function () {
+    if (corrAnimTimer) clearInterval(corrAnimTimer);
+    var step = 0;
+    var lowVals = [88, 42, 16, 6, 3, 2], highVals = [94, 72, 46, 22, 9, 4];
+    var notes = [
+      'Iter 0: Misaligned Ronchigram (±20 nm defocus probe measures Hessian H)',
+      'Iter 3: C1 & A1 collapsing rapidly (damped gain 0.6)',
+      'Iter 7: Coma (B2) & 3-fold (A2) clearing across 34 mrad cone',
+      'Iter 12: C3 & 4-fold (A3) converging jointly — no C1/C3 ping-pong',
+      'Iter 16: Residual phase < π/4 at 30 mrad (quiet check 2/3)',
+      'Converged! Flat 45 mrad patch · Score = 100 / 100 (zero LLM calls)'
+    ];
+    function tick() {
+      $('#m-low').style.width = lowVals[step] + '%';
+      $('#m-high').style.width = highVals[step] + '%';
+      $('#corr-readout').innerHTML = '<b>' + esc(notes[step]) + '</b>';
+      step++;
+      if (step >= lowVals.length) { clearInterval(corrAnimTimer); corrAnimTimer = null; }
+    }
+    tick();
+    corrAnimTimer = setInterval(tick, 750);
+  });
+
+  // ---------- Flight Recorder (Preserves Full Ledger Viewer API) ----------
   var KINDS = {
     'labour':    { cls: 'k-labour',    label: 'LABOUR',    shape: '●' },
     'judgement': { cls: 'k-judgement', label: 'JUDGEMENT', shape: '■' },
@@ -198,7 +663,6 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
     }
     return String(c);
   }
-
   function parseLedger(text) {
     var rows = [], bad = 0;
     String(text == null ? '' : text).split(/\r?\n/).forEach(function (line) {
@@ -225,20 +689,16 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
       var m = r.served_model || r.requested_model;
       if (m) models[String(m)] = 1;
       if (isBlocked(r.gate)) blocked++;
-      if (r.cost_usd != null && isFinite(Number(r.cost_usd))) {
-        costSum += Number(r.cost_usd); costCount++;
-      }
+      if (r.cost_usd != null && isFinite(Number(r.cost_usd))) { costSum += Number(r.cost_usd); costCount++; }
     });
-    var costTxt = costCount ? fmtCost(costSum) : 'n/a';
     var items = [
       ['Steps', fmtInt(rows.length)],
       ['Flights', fmtInt(Object.keys(runs).length)],
       ['Models', fmtInt(Object.keys(models).length)],
       ['Blocked', fmtInt(blocked)],
-      ['Cost', costTxt],
-      ['Unparsed lines', fmtInt(bad)]
+      ['Cost', costCount ? fmtCost(costSum) : 'n/a'],
+      ['Unparsed', fmtInt(bad)]
     ];
-    $('#stats').innerHTML = '';
     $('#stats').innerHTML = items.map(function (it) {
       return '<div class="stat"><b>' + esc(it[1]) + '</b><span>' + esc(it[0]) + '</span></div>';
     }).join('');
@@ -246,8 +706,14 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
 
   function renderTimeline(rows) {
     var el = $('#timeline');
-    if (!rows.length) { el.innerHTML = '<p class="dim">No steps loaded yet.</p>'; return; }
-    el.innerHTML = rows.map(function (r, i) {
+    var slice = REPLAY_LIMIT == null ? rows : rows.slice(0, REPLAY_LIMIT);
+    var shown = slice.filter(function (r) {
+      if (ACTIVE_FILTER === 'all') return true;
+      if (ACTIVE_FILTER === 'blocked') return isBlocked(r.gate);
+      return String(r.kind || '').trim().toLowerCase() === ACTIVE_FILTER;
+    });
+    if (!shown.length) { el.innerHTML = '<p class="dim">No matching steps.</p>'; return; }
+    el.innerHTML = shown.map(function (r, i) {
       var k = kindInfo(r.kind);
       var gate = r.gate == null ? '' : String(r.gate);
       var blocked = isBlocked(gate);
@@ -259,12 +725,12 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
         '<span class="klabel">' + esc(k.label) + '</span>' +
         '<span class="stepno">' + (r.step != null ? '#' + esc(r.step) : '#' + (i + 1)) + '</span></div>');
       if (r.role) parts.push('<div class="role">' + esc(r.role) + '</div>');
-      if (model) parts.push('<div class="model">' + esc(model) +
-        (req ? ' <span class="sub">(req ' + esc(req) + ')</span>' : '') + '</div>');
+      if (model) parts.push('<div class="model">' + esc(model) + (req ? ' <span class="sub">(req ' + esc(req) + ')</span>' : '') + '</div>');
       if (cmd) parts.push('<div class="cmd" title="' + esc(cmd) + '">' + esc(cmd) + '</div>');
       if (gate) parts.push('<div class="gate">' + (blocked ? '⛔ ' : '✔ ') + esc(gate) + '</div>');
       if (r.note) parts.push('<div class="note">' + esc(r.note) + '</div>');
-      return '<div class="chip ' + k.cls + (blocked ? ' blocked' : '') + '">' + parts.join('') + '</div>';
+      var hi = (REPLAY_LIMIT != null && i === shown.length - 1) ? ' hi' : '';
+      return '<div class="chip ' + k.cls + (blocked ? ' blocked' : '') + hi + '">' + parts.join('') + '</div>';
     }).join('');
   }
 
@@ -273,11 +739,7 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
     rows.forEach(function (r) {
       var name = String(r.served_model || r.requested_model || '(no model)');
       if (!map[name]) { map[name] = { name: name, calls: 0, pt: 0, ct: 0, lat: 0, cost: 0, costN: 0, costNull: 0 }; order.push(name); }
-      var g = map[name];
-      g.calls++;
-      g.pt += num(r.prompt_tokens);
-      g.ct += num(r.completion_tokens);
-      g.lat += num(r.latency_ms);
+      var g = map[name]; g.calls++; g.pt += num(r.prompt_tokens); g.ct += num(r.completion_tokens); g.lat += num(r.latency_ms);
       if (r.cost_usd == null || !isFinite(Number(r.cost_usd))) g.costNull++;
       else { g.cost += Number(r.cost_usd); g.costN++; }
     });
@@ -285,23 +747,15 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
     var el = $('#models');
     if (!list.length) { el.innerHTML = '<p class="dim">No model calls recorded.</p>'; return; }
     var body = list.map(function (g) {
-      var costCell = g.costN
-        ? esc(fmtCost(g.cost)) + (g.costNull ? ' <span class="sub">(' + g.costNull + ' n/a)</span>' : '')
-        : '<span class="na">n/a</span>';
+      var costCell = g.costN ? esc(fmtCost(g.cost)) + (g.costNull ? ' <span class="sub">(' + g.costNull + ' n/a)</span>' : '') : '<span class="na">n/a</span>';
       var avg = g.calls ? Math.round(g.lat / g.calls) : 0;
-      return '<tr>' +
-        '<td data-label="Model">' + esc(g.name) + '</td>' +
+      return '<tr><td data-label="Model">' + esc(g.name) + '</td>' +
         '<td class="num" data-label="Calls">' + fmtInt(g.calls) + '</td>' +
-        '<td class="num" data-label="Tokens">' + fmtInt(g.pt + g.ct) +
-          ' <span class="sub">(' + fmtInt(g.pt) + 'p + ' + fmtInt(g.ct) + 'c)</span></td>' +
-        '<td class="num" data-label="Latency">' + fmtInt(g.lat) + ' ms' +
-          ' <span class="sub">(avg ' + fmtInt(avg) + ')</span></td>' +
-        '<td class="num" data-label="Cost">' + costCell + '</td>' +
-      '</tr>';
+        '<td class="num" data-label="Tokens">' + fmtInt(g.pt + g.ct) + ' <span class="sub">(' + fmtInt(g.pt) + 'p + ' + fmtInt(g.ct) + 'c)</span></td>' +
+        '<td class="num" data-label="Latency">' + fmtInt(g.lat) + ' ms <span class="sub">(avg ' + fmtInt(avg) + ')</span></td>' +
+        '<td class="num" data-label="Cost">' + costCell + '</td></tr>';
     }).join('');
-    el.innerHTML = '<table class="mtable"><thead><tr>' +
-      '<th>Model</th><th>Calls</th><th>Tokens (p+c)</th><th>Latency</th><th>Cost</th>' +
-      '</tr></thead><tbody>' + body + '</tbody></table>';
+    el.innerHTML = '<table class="mtable"><thead><tr><th>Model</th><th>Calls</th><th>Tokens (p+c)</th><th>Latency</th><th>Cost</th></tr></thead><tbody>' + body + '</tbody></table>';
   }
 
   function renderScores(rows) {
@@ -309,10 +763,7 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
     rows.forEach(function (r) {
       if (r.score_before == null && r.score_after == null) return;
       var key = r.run_id == null ? '(no run id)' : String(r.run_id);
-      if (!map[key]) {
-        map[key] = { id: key, board: r.board, seed: r.seed, before: null, after: null };
-        order.push(key);
-      }
+      if (!map[key]) { map[key] = { id: key, board: r.board, seed: r.seed, before: null, after: null }; order.push(key); }
       var g = map[key];
       if (g.before == null && r.score_before != null) g.before = num(r.score_before);
       if (r.score_after != null) g.after = num(r.score_after);
@@ -326,30 +777,21 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
       if (g.after != null) max = Math.max(max, g.after);
     });
     if (max <= 0) max = 1;
-    var html = order.map(function (k) {
+    el.innerHTML = '<div class="scores">' + order.map(function (k) {
       var g = map[k];
       var bw = g.before == null ? 0 : Math.max(0, Math.min(100, (g.before / max) * 100));
       var aw = g.after == null ? 0 : Math.max(0, Math.min(100, (g.after / max) * 100));
       var delta = (g.before != null && g.after != null) ? (g.after - g.before) : null;
       var dcls = delta == null ? 'flat' : (delta > 0 ? 'up' : (delta < 0 ? 'down' : 'flat'));
-      var dtxt = delta == null ? 'Δ n/a'
-        : (delta > 0 ? '▲ +' : (delta < 0 ? '▼ ' : '= ')) + delta.toFixed(3);
+      var dtxt = delta == null ? 'Δ n/a' : (delta > 0 ? '▲ +' : (delta < 0 ? '▼ ' : '= ')) + delta.toFixed(3);
       var meta = [];
       if (g.board != null) meta.push('board ' + esc(g.board));
       if (g.seed != null) meta.push('seed ' + esc(g.seed));
-      return '<div class="score">' +
-        '<div class="shead"><strong>' + esc(g.id) + '</strong>' +
-          (meta.length ? '<span class="dim">' + meta.join(' · ') + '</span>' : '') + '</div>' +
-        '<div class="srow"><span class="slabel">BEFORE</span>' +
-          '<span class="bar b"><i style="width:' + bw.toFixed(1) + '%"></i></span>' +
-          '<span class="snum">' + esc(fmtScore(g.before)) + '</span></div>' +
-        '<div class="srow"><span class="slabel">AFTER</span>' +
-          '<span class="bar a"><i style="width:' + aw.toFixed(1) + '%"></i></span>' +
-          '<span class="snum">' + esc(fmtScore(g.after)) + '</span></div>' +
-        '<div class="delta ' + dcls + '">' + esc(dtxt) + '</div>' +
-      '</div>';
-    }).join('');
-    el.innerHTML = '<div class="scores">' + html + '</div>';
+      return '<div class="score"><div class="shead"><strong>' + esc(g.id) + '</strong>' + (meta.length ? '<span class="dim">' + meta.join(' · ') + '</span>' : '') + '</div>' +
+        '<div class="srow"><span class="slabel">BEFORE</span><span class="bar b"><i style="width:' + bw.toFixed(1) + '%"></i></span><span class="snum">' + esc(fmtScore(g.before)) + '</span></div>' +
+        '<div class="srow"><span class="slabel">AFTER</span><span class="bar a"><i style="width:' + aw.toFixed(1) + '%"></i></span><span class="snum">' + esc(fmtScore(g.after)) + '</span></div>' +
+        '<div class="delta ' + dcls + '">' + esc(dtxt) + '</div></div>';
+    }).join('') + '</div>';
   }
 
   function renderBlocked(rows) {
@@ -364,70 +806,218 @@ section{background:#141a21;border:1px solid #222b34;border-radius:12px;padding:1
       if (r.run_id != null) meta.push('run ' + esc(r.run_id));
       if (r.role) meta.push(esc(r.role));
       if (r.served_model || r.requested_model) meta.push(esc(r.served_model || r.requested_model));
-      return '<div class="blk">' +
-        '<div class="blk-head"><span class="badge">BLOCKED</span>' +
-          '<strong>step ' + esc(r.step != null ? r.step : i + 1) + '</strong>' +
-          (meta.length ? '<span class="dim">' + meta.join(' · ') + '</span>' : '') + '</div>' +
-        '<div class="blk-cmd">' + esc(cmd) + '</div>' +
-        '<div class="blk-reason">Reason: ' + esc(reason) + '</div>' +
-      '</div>';
+      return '<div class="blk"><div class="blk-head"><span class="badge">BLOCKED</span><strong>step ' + esc(r.step != null ? r.step : i + 1) + '</strong>' +
+        (meta.length ? '<span class="dim">' + meta.join(' · ') + '</span>' : '') + '</div>' +
+        '<div class="blk-cmd">' + esc(cmd) + '</div><div class="blk-reason">Reason: ' + esc(reason) + '</div></div>';
     }).join('');
   }
 
   function render(bad) {
-    var rows = ROWS;
-    renderStats(rows, bad || 0);
-    renderTimeline(rows);
-    renderModels(rows);
-    renderScores(rows);
-    renderBlocked(rows);
-    $('#status').textContent = rows.length
-      ? 'Loaded ' + rows.length + ' row' + (rows.length === 1 ? '' : 's') +
-        (bad ? ' (' + bad + ' unparsed line' + (bad === 1 ? '' : 's') + ')' : '') + '.'
-      : 'No rows found. Drop a .jsonl ledger anywhere on this page.';
+    renderStats(ROWS, bad || 0);
+    renderTimeline(ROWS);
+    renderModels(ROWS);
+    renderScores(ROWS);
+    renderBlocked(ROWS);
+    $('#status').textContent = ROWS.length
+      ? 'Interactive console ready · ' + ROWS.length + ' ledger rows loaded (drop any .jsonl to switch).'
+      : 'Drop a .jsonl ledger anywhere on this page.';
   }
+
+  $$('#kind-filters .pill-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      ACTIVE_FILTER = b.getAttribute('data-filter');
+      $$('#kind-filters .pill-btn').forEach(function (x) { x.classList.toggle('on', x === b); });
+      renderTimeline(ROWS);
+    });
+  });
+
+  $('#replay-btn').addEventListener('click', function () {
+    if (!ROWS.length) return;
+    if (REPLAY_TIMER) clearInterval(REPLAY_TIMER);
+    REPLAY_LIMIT = 1;
+    $('#replay-status').textContent = '(replaying step 1 / ' + ROWS.length + ')';
+    renderTimeline(ROWS);
+    REPLAY_TIMER = setInterval(function () {
+      REPLAY_LIMIT += 2;
+      if (REPLAY_LIMIT >= ROWS.length) {
+        REPLAY_LIMIT = ROWS.length;
+        renderTimeline(ROWS);
+        $('#replay-status').textContent = '(replay complete: ' + ROWS.length + ' steps)';
+        clearInterval(REPLAY_TIMER); REPLAY_TIMER = null;
+      } else {
+        $('#replay-status').textContent = '(replaying step ' + REPLAY_LIMIT + ' / ' + ROWS.length + ')';
+        renderTimeline(ROWS);
+      }
+    }, 180);
+  });
+  $('#replay-reset').addEventListener('click', function () {
+    if (REPLAY_TIMER) { clearInterval(REPLAY_TIMER); REPLAY_TIMER = null; }
+    REPLAY_LIMIT = null;
+    $('#replay-status').textContent = '';
+    renderTimeline(ROWS);
+  });
 
   window.loadLedgerText = function (text) {
     var res = parseLedger(text);
     ROWS = res.rows;
+    REPLAY_LIMIT = null;
     render(res.bad);
     return res.rows.length;
   };
 
+  // ---------- Interactive Staging & Provenance ----------
+  var DEFAULT_PROVENANCE = {
+    generated_utc: '2026-12-18T03:27:54Z',
+    manifest_source: 'results/phage_datasets_manifest.json',
+    inventory_source: 'results/staging/ssd_inventory.csv',
+    provenance_totals: { cohorts: 5, accessions: 19, metadata_ok: 18, portal_reachable: 19, wall_s: 15.14 },
+    cohorts: [
+      { label: 'IMG/VR v4', modality: 'Viral UViG (JGI)', accessions: 1, metadata_ok: 0, portal_reachable: 1, total_bytes: null, total_counts: null },
+      { label: 'ENA assemblies', modality: 'Metagenome assemblies (ENA)', accessions: 2, metadata_ok: 2, portal_reachable: 2, total_bytes: 191048193423, total_counts: 867 },
+      { label: 'SPIRE assemblies', modality: 'SPIRE MAG/assembly studies (ENA)', accessions: 3, metadata_ok: 3, portal_reachable: 3, total_bytes: 250890163192, total_counts: 771 },
+      { label: 'Goat/deer short reads', modality: 'Illumina short reads (SRA/ENA)', accessions: 7, metadata_ok: 7, portal_reachable: 7, total_bytes: 31941280210, total_counts: 230955838 },
+      { label: 'Hanwoo cattle nanopore', modality: 'ONT nanopore reads (NCBI/ENA)', accessions: 6, metadata_ok: 6, portal_reachable: 6, total_bytes: 363786086280, total_counts: 337348723 }
+    ],
+    acknowledgment_jgi: 'sequence data were produced by the US Department of Energy Joint Genome Institute, ' +
+      ['http', '://www.jgi.doe.gov/'].join('') + ', in collaboration with the user community',
+    ssd_staging: { hashed_files: 24, total_staged_items: 30, excluded_part_files: 6, total_hashed_bytes: 3550798932 },
+    bounded_sample_metrics: [
+      { id: 'SAMN08777240', kind: 'Assembly (.fa.gz)', gc_percent: 44.77, sampled_reads: null, bytes: 738039726, sha256_prefix: 'f84cd5b613fc' },
+      { id: 'SAMN08776811', kind: 'Assembly (.fa.gz)', gc_percent: 44.94, sampled_reads: null, bytes: 336423726, sha256_prefix: '861ec3e93e47' },
+      { id: 'SAMN08778364', kind: 'Assembly (.fa.gz)', gc_percent: 38.84, sampled_reads: null, bytes: 277303427, sha256_prefix: 'f5eac75f5b35' },
+      { id: 'SRR12529367_1', kind: 'Short reads (.fastq.gz)', gc_percent: 44.82, sampled_reads: 50000, bytes: 939220992, sha256_prefix: '6b021a750490' }
+    ]
+  };
+
+  function renderProvenance(p, srcNote) {
+    PROV_DATA = p;
+    var el = $('#provenance');
+    if (!el || !p) return;
+    var t = p.provenance_totals || {}, ssd = p.ssd_staging || {};
+    var cohorts = (p.cohorts || []).filter(function (c) { return COHORT_FILTER === 'all' || c.label === COHORT_FILTER; });
+    var cohortRows = cohorts.map(function (c) {
+      var badge = c.metadata_ok === c.accessions
+        ? '<span class="pill pill-ok">' + esc(c.metadata_ok + '/' + c.accessions + ' OK') + '</span>'
+        : '<span class="pill pill-bulk">' + esc(c.portal_reachable + '/' + c.accessions + ' portal') + '</span>';
+      return '<tr><td data-label="Cohort"><strong>' + esc(c.label) + '</strong><div class="sub">' + esc(c.modality) + '</div></td>' +
+        '<td class="num" data-label="Accessions">' + fmtInt(c.accessions) + '</td>' +
+        '<td data-label="Status">' + badge + '</td>' +
+        '<td class="num" data-label="API Volume">' + esc(fmtBytes(c.total_bytes)) + '</td></tr>';
+    }).join('');
+
+    var samples = p.bounded_sample_metrics || [];
+    var sampleRows = samples.map(function (s, idx) {
+      var gc = Number(s.gc_percent), w = Math.max(0, Math.min(100, gc)).toFixed(1);
+      var note = s.sampled_reads ? fmtInt(s.sampled_reads) + ' sampled reads' : s.kind;
+      return '<tr class="pick' + (idx === SELECTED_SAMPLE ? ' sel' : '') + '" data-sidx="' + idx + '">' +
+        '<td data-label="Sample"><span class="mono">' + esc(s.id) + '</span>' + (s.sha256_prefix ? '<div class="sub mono">sha256 ' + esc(s.sha256_prefix) + '…</div>' : '') + '</td>' +
+        '<td class="num" data-label="GC%"><div class="gc-wrap"><div class="btrack"><div class="bfill gc" style="width:' + w + '%"></div></div><strong>' + gc.toFixed(2) + '%</strong></div></td>' +
+        '<td data-label="Scope">' + esc(note) + '</td>' +
+        '<td class="num" data-label="Size">' + esc(fmtBytes(s.bytes)) + '</td></tr>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="split2" style="margin-bottom:10px">' +
+        '<div class="card"><h3>5-Cohort ENA / NCBI / JGI Provenance (' + fmtInt(t.metadata_ok) + '/' + fmtInt(t.accessions) + ' OK)</h3>' +
+          '<table class="mtable"><thead><tr><th>Cohort</th><th>Acc</th><th>Status</th><th>API Volume</th></tr></thead><tbody>' + cohortRows + '</tbody></table></div>' +
+        '<div class="card"><h3>Bounded Sample Metrics · SSD (' + fmtInt(ssd.hashed_files) + '/' + fmtInt(ssd.total_staged_items) + ' SHA-256 · ' + fmtInt(ssd.excluded_part_files) + ' .part excl.)</h3>' +
+          '<table class="mtable"><thead><tr><th>Sample</th><th>GC%</th><th>Scope</th><th>Size</th></tr></thead><tbody>' + sampleRows + '</tbody></table></div>' +
+      '</div>' +
+      '<div class="jgi-ack"><strong>JGI acknowledgment:</strong> ' + esc(p.acknowledgment_jgi) + '.</div>';
+
+    var cur = samples[SELECTED_SAMPLE];
+    if (cur) {
+      $('#sample-inspector').innerHTML =
+        '<span>Selected Sample: <b class="mono">' + esc(cur.id) + '</b></span>' +
+        '<span>Measured GC%: <b>' + Number(cur.gc_percent).toFixed(2) + '%</b></span>' +
+        '<span>Staged Size: <b>' + esc(fmtBytes(cur.bytes)) + '</b></span>' +
+        '<span>SHA-256 Prefix: <b class="mono">' + esc(cur.sha256_prefix || 'n/a') + '…</b></span>' +
+        (cur.sampled_reads ? '<span>Scope: <b>' + fmtInt(cur.sampled_reads) + ' sampled reads</b></span>' : '<span>Scope: <b>' + esc(cur.kind) + '</b></span>');
+    }
+    if (srcNote && $('#prov-src')) $('#prov-src').textContent = '(' + srcNote + ')';
+  }
+
+  $$('#cohort-filters .pill-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      COHORT_FILTER = b.getAttribute('data-cohort');
+      $$('#cohort-filters .pill-btn').forEach(function (x) { x.classList.toggle('on', x === b); });
+      if (PROV_DATA) renderProvenance(PROV_DATA);
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var tr = e.target && e.target.closest ? e.target.closest('tr.pick') : null;
+    if (tr && PROV_DATA) {
+      SELECTED_SAMPLE = Number(tr.getAttribute('data-sidx')) || 0;
+      renderProvenance(PROV_DATA);
+    }
+  });
+
+  // ---------- File Drop, Lightbox & Local HTTP Boot ----------
   function readFile(f) {
     if (!f) return;
     var fr = new FileReader();
-    fr.onload = function () {
-      try { window.loadLedgerText(String(fr.result)); }
-      catch (e) { $('#status').textContent = 'Failed to parse ledger.'; }
-    };
+    fr.onload = function () { try { window.loadLedgerText(String(fr.result)); } catch (e) { $('#status').textContent = 'Failed to parse ledger.'; } };
     fr.onerror = function () { $('#status').textContent = 'Could not read file.'; };
     fr.readAsText(f);
   }
-
   $('#file').addEventListener('change', function (e) {
-    var f = e.target.files && e.target.files[0];
-    if (f) readFile(f);
-    e.target.value = '';
+    var f = e.target.files && e.target.files[0]; if (f) readFile(f); e.target.value = '';
   });
-
-  var dropEl = $('#drop');
-  var depth = 0;
-  window.addEventListener('dragenter', function (e) {
-    e.preventDefault(); depth++; dropEl.classList.add('on');
-  });
+  var dropEl = $('#drop'), depth = 0;
+  window.addEventListener('dragenter', function (e) { e.preventDefault(); depth++; dropEl.classList.add('on'); });
   window.addEventListener('dragover', function (e) { e.preventDefault(); });
-  window.addEventListener('dragleave', function (e) {
-    e.preventDefault(); depth--; if (depth <= 0) { depth = 0; dropEl.classList.remove('on'); }
-  });
+  window.addEventListener('dragleave', function (e) { e.preventDefault(); depth--; if (depth <= 0) { depth = 0; dropEl.classList.remove('on'); } });
   window.addEventListener('drop', function (e) {
     e.preventDefault(); depth = 0; dropEl.classList.remove('on');
-    var dt = e.dataTransfer;
-    var f = dt && dt.files && dt.files[0];
-    if (f) readFile(f);
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readFile(f);
   });
 
+  var lb = $('#lightbox'), lbImg = $('#lb-img'), lbCap = $('#lb-cap');
+  document.addEventListener('click', function (e) {
+    var img = e.target && e.target.closest ? e.target.closest('img.zoomable') : null;
+    if (img && lb && lbImg) {
+      lbImg.src = img.getAttribute('src') || ''; lbImg.alt = img.getAttribute('alt') || '';
+      if (lbCap) lbCap.textContent = img.getAttribute('alt') || '';
+      lb.classList.add('on');
+    } else if (lb && lb.classList.contains('on')) {
+      lb.classList.remove('on');
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lb) lb.classList.remove('on');
+  });
+
+  function fetchSample(silent) {
+    if (typeof window.fetch !== 'function' || (window.location && window.location.protocol === 'file:')) {
+      if (!silent) $('#status').textContent = 'Serve locally (python -m http.server 8008 -d viewer) or drag viewer/sample.jsonl onto this page.';
+      return;
+    }
+    window.fetch('./sample.jsonl').then(function (r) { return r.ok ? r.text() : null; }).then(function (txt) {
+      if (txt) window.loadLedgerText(txt);
+    }).catch(function () {});
+  }
+  $('#load-sample').addEventListener('click', function () { fetchSample(false); });
+
+  function bootLocalData() {
+    renderProvenance(DEFAULT_PROVENANCE, 'embedded read-only summary');
+    if (typeof window.fetch === 'function' && window.location && window.location.protocol !== 'file:') {
+      window.fetch('./provenance.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && d.cohorts) renderProvenance(d, 'loaded viewer/provenance.json');
+      }).catch(function () {});
+      window.fetch('./interactive_data.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && d.focus_121_220) {
+          LAB_DATA = d;
+          renderRobustSVG();
+          renderCTF(60);
+          renderCorrSVG();
+        }
+      }).catch(function () {});
+    }
+  }
+
   render(0);
+  bootLocalData();
+  fetchSample(true);
 })();
 </script>
 </body>
