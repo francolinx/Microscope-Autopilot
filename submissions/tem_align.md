@@ -1,13 +1,14 @@
 One file, both challenge-2 tasks: `align(tem, task)` dispatches on `task["id"]`.
-Measured (evaluate.py, docs/RESULTS.md): tem-focus-stig 94.6 / 94.5 on seeds 1-10 / 11-20;
-corrector-ronch 100 / 100; leaderboard 97.3 / 97.2.
+Measured (evaluate.py, docs/RESULTS.md, raw output in results/): tem-focus-stig 99.7 / 99.9 on seeds 1-10 / 11-20
+and 99.75 on 100 untouched seeds 121-220 (100 of 100 succeed); corrector-ronch 100 / 100; leaderboard 99.8 / 100.0
+as printed by evaluate.py.
 
 ## Rules check
 
 **Pass on all points.**
 - **Imports:** `math`, `numpy`, `scipy.ndimage.uniform_filter` — all on the allowed list. No file I/O, network, subprocess, or eval. The corrector calibration (a 10×10 matrix and a 10-vector) is embedded as literals.
-- **No hidden-value calls:** Uses only the public surface (`tem.state()`, `tem.set()`, `tem.aberrations()`, `tem.acquire()`, `tem.analyze("fit_ctf")`). No `score`, `reveal`, `challenge`, or task-truth leakage. The calibration was learned offline from `tem.challenge` + `tem.reveal` on training seeds 1001-1300 and 1351-1366 (allowed by the challenge README); seeds 1-20 were never used for fitting or tuning, and 1301-1350 were held out.
-- **Acquisition budget (TEM 60):** Worst case is 11 (`_find_good`) + 12 (three Jacobian columns × up to 4 tries each) + 2 (joint step + damped fallback) + 2 (polish) = **27 acquisitions**. Well inside budget; measured mean is 6.9.
+- **No hidden-value calls:** Uses only the public surface (`tem.state()`, `tem.set()`, `tem.aberrations()`, `tem.acquire()`, `tem.analyze("fit_ctf")`). No `score`, `reveal`, `challenge`, or task-truth leakage. The calibration was learned offline from `tem.challenge` + `tem.reveal` on training seeds 1001-1300 and 1351-1366 (allowed by the challenge README); seeds 1-20 were never used for fitting or tuning, and 1301-1350 were held out. The focus half's CTF-fit calibration (a 121-point table and three constants, embedded as literals) was measured the same way on training seeds 1001-1005; it was identical on every seed tried.
+- **Acquisition budget (TEM 60):** measured 6 to 21 acquisitions per episode over 170 episodes (seeds 1-70 and 121-220), mean 7.4 to 8.0. The usual path is 1 (first fit) + 3 (Jacobian) + 1 (joint step) + 1 to 3 (calibrated polish); the fallback to the kit's routine is the long path.
 - **Acquisition budget (corrector 150):** the loop checks `acq + 2 <= budget` before every measurement, so it can never exceed the budget; measured 22-120, mean 41.4 / 51.0 on seeds 1-10 / 11-20. Wall time 3.4-17.6 s per episode (limit 300 s).
 
 ---
@@ -26,6 +27,36 @@ corrector-ronch 100 / 100; leaderboard 97.3 / 97.2.
 - The calibration is specific to this specimen (amorphous carbon), 200 kV and the 45 mrad Ronchigram aperture; on a real microscope it would be re-learned on a calibration specimen, which is how real corrector software works.
 - The ±20 nm probe assumes the defocus knob is linear; it is in the twin.
 - Accuracy at the end is set by the calibration offset; residual phase error on held-out seeds is 0.13-1.21 × π/4 (all within the 100-score band).
+
+---
+
+## Focus fix and CTF-fit calibration (Dec 17)
+
+**What failed.** The first version was only ever scored on seeds 1-20. On fresh seeds 21-120 it failed twice
+(scores 0 and 50) and averaged 92.48, below the kit baseline's 93.66. Two causes showed in the traces: the defocus
+knob clips at its limit while the code assumed every move happened in full, and with large astigmatism on a large
+focus offset every probe gave a poor fit, so the code returned without aligning.
+
+**The fix.** After every move the knob vector is read back and used as what really happened; a probe that barely
+moved is skipped; and if the joint fit gives up, the knobs are restored and the kit's public routine runs instead
+(`baseline_submission.py`, TEM-view, (c) Roberto dos Reis, used under the TEM-view hackathon licence).
+
+**The fit is repeatable but not exact.** With that fix every seed succeeded, yet every episode still ended about
+1.2 nm from Scherzer, and so did the kit baseline (signed defocus error +1.29 nm, standard deviation 0.03 nm, over
+seeds 21-120). The cause is the measurement, not the control: with the true defocus set exactly on target and the
+astigmatism nulled (training seeds, `tem.reveal`), `fit_ctf` reads 1.3 nm low on all of 20 seeds. Mapped over true
+defocus -95.8 to -35.8 nm the reading is 0.2 to 2.0 nm low, by an amount that depends on the defocus, and it
+reports about 0.17 nm of astigmatism when there is none. The score falls by about 4 points per nanometre of
+defocus plus astigmatism left, so this bias alone held every entry that trusts the fit near 94.
+
+**The calibration.** The reading-versus-truth curve (121 points) and the astigmatism offset and gain are embedded
+as literals. The last stage converts each reading to a calibrated one and moves the knobs by the calibrated error;
+the knobs add to the true optics one for one, so one to three steps reach 0.1 nm. Outside the calibrated range, or
+if the fit's sign convention is reversed, the stage does nothing.
+
+**Why this is fair, and its limit.** It uses only training seeds and the public interface, like the corrector's
+calibration. It is specific to this fitter, specimen and optics. On a real microscope the same step exists: a CTF
+fitter's defocus reading is calibrated against a focal series before it is trusted to a nanometre.
 
 ---
 
@@ -50,7 +81,7 @@ corrector-ronch 100 / 100; leaderboard 97.3 / 97.2.
 **Why joint rather than sequential.** Defocus and astigmatism both shift CTF zero-crossings; correcting one changes the apparent value of the other in a scalar fit. Fitting all three components simultaneously in a well-chosen parameterization avoids that ping-pong and is the source of the 8–10 acquisition average versus the ~94 baseline.
 
 **Limits.**
-- The method assumes the response is locally linear over the finite-difference step and over the target move. That is true near Scherzer focus, but if the starting state is far from it and the fit-score scan fails, the Jacobian will be garbage and the alignment will silently bail out (it returns without correction rather than corrupting state — safe failure).
+- The joint step assumes the response is locally linear over the finite-difference step and the target move. When the starting state is too far for that, the fit-score scan fails or a Jacobian column cannot be measured, and the code restores the knobs and runs the kit's routine instead of bailing out.
 - It relies entirely on `fit_ctf`'s confidence score; if that fitter is fooled by a spurious minimum at low score, the guard `_good` may reject every probe and abort.
 - It does not address higher-order aberrations, three-fold astigmatism, or beam tilt — only the three parameters of the task.
 - The `|df| > 25 nm` good-fit guard means the target itself must lie outside that dead-band (true for Scherzer at 200 kV, ~−45 nm), otherwise the loop would never consider itself converged.

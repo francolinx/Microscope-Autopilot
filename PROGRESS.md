@@ -2,6 +2,16 @@
 
 ## Summary for Franco
 
+**Dec 17 update (supersedes the challenge 2 focus numbers below).** An independent re-run
+found that the first focus skill failed on 2 of 100 fresh seeds (92.48 on seeds 21-120, below the
+kit baseline's 93.66). The fix reads the knobs back after every move and falls back to the kit's
+routine when the joint fit gives up. A second finding: the kit's CTF fit reads the defocus 1.3 nm
+low at Scherzer, identically on every seed, so anything that trusts it lands about 1.3 nm off.
+A calibration measured on training seeds 1001-1005 removes that. Final `submissions/tem_align.py`:
+tem-focus-stig **99.7 / 99.9** on seeds 1-10 / 11-20 and **99.75** on 100 untouched seeds 121-220
+(100 of 100, 7.6 acquisitions); corrector unchanged at 100; leaderboard **99.8 / 100.0** as
+printed by `evaluate.py`. Commands and raw output: `docs/RESULTS.md`, `results/`.
+
 **What works (all measured; commands and seeds in `docs/RESULTS.md`)**
 
 - **End-to-end Workshop → Flight on TEM-view challenge 2, `tem-focus-stig`.**

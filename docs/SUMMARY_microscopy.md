@@ -31,6 +31,14 @@ for comparison (see `docs/RESULTS.md`; on our plan the pinned conditions returne
 
 ## Measured results
 
+**Dec 17 update.** The focus numbers below are the first version. On 100 fresh seeds it failed
+twice (92.48, below the baseline's 93.66). The final file reads the knobs back, falls back to the
+kit's routine when the joint fit gives up, and corrects a 1.3 nm bias in the kit's CTF fit with a
+calibration measured on training seeds. It scores **99.7 / 99.9** on seeds 1-10 / 11-20 and
+**99.75** on 100 untouched seeds (121-220; 100 of 100; 7.6 acquisitions against the baseline's
+8.7 on seeds 21-120). With the corrector at 100, `evaluate.py` prints a challenge 2 leaderboard of
+**99.8 / 100.0** on seeds 1-10 / 11-20.
+
 All numbers are from commands recorded in `docs/RESULTS.md`.
 
 **Challenge 2, TEM focus and stigmation (`tem-focus-stig`, seeds 1-10).** The

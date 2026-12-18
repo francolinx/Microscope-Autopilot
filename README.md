@@ -21,8 +21,8 @@ answered with data, not assumptions.
 
 | What | Number |
 | --- | --- |
-| TEM-view challenge 2, `tem-focus-stig`, seeds 1-10 | foundry submission **94.6** mean (6.9 acquisitions/episode) vs kit baseline 93.6 (9.0 acquisitions) |
-| TEM-view challenge 2, `corrector-ronch`, seeds 1-10 and 11-20 | **100** on every seed (41.4 / 51.0 acquisitions); same file, leaderboard **97.3 / 97.2**; held-out training-range seeds 1301-1350: 99.98 |
+| TEM-view challenge 2, `tem-focus-stig` | **99.7** on seeds 1-10 and **99.75** on 100 untouched seeds 121-220 (100 of 100 succeed, 7.6 acquisitions/episode) vs kit baseline 93.6 on seeds 1-10 (9.0 acquisitions). The first foundry version scored 94.6 on seeds 1-10 but 92.48 with two failures on fresh seeds 21-120; the fix and the CTF-fit calibration are in `submissions/tem_align.md` |
+| TEM-view challenge 2, `corrector-ronch` | **100** on every seed 1-60 (41.4 / 51.0 acquisitions on seeds 1-10 / 11-20); same file, leaderboard **99.8 / 100.0** as printed by `evaluate.py` on seeds 1-10 / 11-20 (99.85 / 99.95 before rounding); held-out training-range seeds 1301-1350: 99.98 |
 | TEM-view challenge 5 (sample/instrument/beam), leave-one-out on 30 dev series | macro-F1 **93.5** with thresholds re-fitted per fold (100.0 in-sample), vs 50.2 public-baseline reference |
 | Routed-vs-pinned, same task and seeds (WP07) | `auto`: best mean 94.5, 8 model calls, USD 0.1848; pinned rows **not measured** — this plan 403s pinned models |
 | Foundry run that produced the TEM winner | 15 model calls, USD 0.3861, served mix deepseek x9 / glm x5 / kimi x1 |
@@ -67,3 +67,15 @@ for tests, not physics. Mock numbers are never reported as instrument results. A
 challenge-5 score on simulator data is not proof a method works on real data. No
 score on the hidden test splits is claimed — only what was measured here, with the
 command next to it.
+
+## Results files
+
+The scorer's raw output for the challenge 2 numbers above is in `results/` (final runs, the
+calibration measurements, and the independent check of Dec 17 that found the focus failures).
+
+## Licence
+
+Code in this repository is released under the MIT licence (see `LICENSE`). TEM-view and its
+hackathon kit are by Roberto dos Reis (Advanced-EM); they keep their own licences and are not
+included here (`vendor/` is not committed). The focus fallback in `submissions/tem_align.py`
+adapts the kit's `baseline_submission.py` under the TEM-view hackathon licence.

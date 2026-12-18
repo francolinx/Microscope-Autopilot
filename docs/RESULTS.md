@@ -3,6 +3,54 @@
 Every number here comes from a command that was run, with the command and seeds next to it.
 Anything not measured says "not measured".
 
+## Challenge 2, final submission (Dec 17): focus fix and CTF-fit calibration
+
+Final `submissions/tem_align.py`. Run in a cloud Linux workspace (Python 3.13.18, numpy 2.5.5, scipy 1.18.1,
+Node 22.23.5) from a clone of `scaffold`, TEM-view at `54f8bba`. Before any change, the earlier file reproduced the
+laptop's seeds 1-3 there exactly (focus 93, 95, 95; corrector 100, 100, 100). Raw output: `results/final/`.
+
+```
+TEMVIEW_ROOT=<TEM-view> python <kit>/challenges/02-auto-alignment/evaluate.py submissions/tem_align.py --seeds 1-10
+TEMVIEW_ROOT=<TEM-view> python <kit>/challenges/02-auto-alignment/evaluate.py submissions/tem_align.py --seeds 11-20
+TEMVIEW_ROOT=<TEM-view> python <kit>/challenges/02-auto-alignment/evaluate.py submissions/tem_align.py --seeds 21-70 --task tem-focus-stig
+TEMVIEW_ROOT=<TEM-view> python <kit>/challenges/02-auto-alignment/evaluate.py submissions/tem_align.py --seeds 121-220 --task tem-focus-stig
+```
+
+| Seeds | Task | Mean score | Lowest | Succeed | Mean acquisitions (range) |
+| --- | --- | --- | --- | --- | --- |
+| 1-10 | tem-focus-stig | **99.7** | 99 | 10 of 10 | 7.4 (6-9) |
+| 1-10 | corrector-ronch | **100** | 100 | 10 of 10 | 41.4 (22-72) |
+| 11-20 | tem-focus-stig | **99.9** | 99 | 10 of 10 | 7.5 (6-9) |
+| 11-20 | corrector-ronch | **100** | 100 | 10 of 10 | 51.0 (22-120) |
+| 21-70 | tem-focus-stig | **99.78** | 99 | 50 of 50 | 7.96 (6-21) |
+| 121-220 (untouched until the file was frozen) | tem-focus-stig | **99.75** | 99 | 100 of 100 | 7.63 (6-16) |
+
+Leaderboard printed by `evaluate.py`: **99.8** on seeds 1-10 and **100.0** on seeds 11-20 (means of the two tasks:
+99.85 and 99.95). The corrector half of the file is unchanged from WP05. Leaderboard on the secret seeds: not measured.
+
+**How the focus skill got here** (focus task, seeds 21-120; raw output in `results/independent_check_dec17/`):
+
+| Version | Mean score | Succeed | Mean acquisitions |
+| --- | --- | --- | --- |
+| First foundry version (commit `ae1c82c`) | 92.48 | 98 of 100 (scores 0 and 50) | 6.5 |
+| Knob read-back + fallback, no calibration | 94.22 | 100 of 100 | 6.6 |
+| Kit `baseline_submission.py` | 93.66 | 100 of 100 | 8.7 |
+
+**The CTF-fit bias** (training seeds only, `tem.challenge` + `tem.reveal`; script `scripts/focus_calibration.py`,
+data in `results/calibration/`):
+
+- True defocus set exactly on the target (-65.8 nm), astigmatism nulled, seeds 1001-1020: `fit_ctf` reads -67.1 nm
+  on all 20 seeds (1.3 nm low, standard deviation 0).
+- True defocus -95.8 to -35.8 nm in 0.5 nm steps, seeds 1001-1003: the three curves are identical; the reading is
+  0.2 to 2.0 nm low depending on the defocus.
+- Known residual astigmatism at the target, seeds 1004-1005: fit_x = 1.090 true_x - 0.014 true_y - 0.166 and
+  fit_y = -0.039 true_x + 1.124 true_y + 0.000 (nm), so the fit reports about 0.17 nm when there is none.
+- The same bias shows in the kit baseline's own episodes: signed defocus error +1.29 nm (standard deviation 0.03)
+  over seeds 21-120.
+
+The final file embeds the 121-point curve and the astigmatism offset and gain and uses them only in its last
+stage. Seeds 1-220 were never used to measure them.
+
 ## Mock demo flight (offline toy scope — NOT physics; never report these as TEM results)
 
 Command (WP00, 2026-12-16): `.venv\Scripts\python.exe -m autopilot demo --seed 1`
